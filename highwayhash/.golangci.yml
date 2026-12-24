@@ -1,4 +1,4 @@
-# Migrated by otterio-kits maintainers on 2026-10-08 from the imported v1 policy.
+# Migrated by OpenStor maintainers on 2026-10-08 from the imported v1 policy.
 version: "2"
 linters:
   default: none

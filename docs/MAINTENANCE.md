@@ -2,9 +2,9 @@
 
 ## Maintenance entry points
 
-The root `UPSTREAMS.json` records initial upstream provenance for the five retained public modules, plus historical `removed_modules` provenance and dated `maintenance_updates`. Its `current_maintenance` block records the current OpenStor repository URL and module prefix. When adding or removing a component, update `UPSTREAMS.json` together with `go.work` (for public modules), `scripts/check-modules.sh`, `scripts/select-ci.py`, and CI. Scripts inspect every `go.mod` to prevent silent omissions.
+The root `UPSTREAMS.json` records initial upstream provenance for the five retained public modules, plus historical `removed_modules` provenance and dated `maintenance_updates`. Its `current_maintenance` block records the current OpenStor repository URL and module prefix. When adding or removing a component, update `UPSTREAMS.json`, `scripts/check-modules.sh`, `scripts/select-ci.py`, and CI. Scripts inspect every `go.mod` to prevent silent omissions.
 
-The five public modules (`highwayhash`, `sha256-simd`, `sio`, `crc64nvme`, `md5-simd`) are independently usable; there is no root release `go.mod`. The auxiliary generator module `md5-simd/_gen` is outside `go.work` and receives no library release tags. All six active `go.mod` files and `go.work` declare `go 1.27.5`, and none contains a `replace` directive.
+The five public modules (`highwayhash`, `sha256-simd`, `sio`, `crc64nvme`, `md5-simd`) are independently usable; there is no root release `go.mod`. The auxiliary generator module `md5-simd/_gen` receives no library release tags. All six active `go.mod` files declare `go 1.27.5`, and none contains a `replace` directive.
 
 Before changing an algorithm, run the original tests and save benchmarks. After product integration, run separate regressions against existing data. Record native execution and cross-compilation separately.
 
@@ -26,7 +26,7 @@ GOMODCACHE=/tmp/openstor-kits-modcache GOCACHE=/tmp/openstor-kits-buildcache \
 Use explicit module directories for joint workspace tests; root `go test ./...` alone does not cover this repository:
 
 ```sh
-GOWORK="$PWD/go.work" go test ./highwayhash/... ./sha256-simd/... \
+GOWORK=off go test ./highwayhash/... ./sha256-simd/... \
   ./sio/... ./crc64nvme/... ./md5-simd/...
 ```
 
@@ -54,13 +54,14 @@ History verification requires a full, non-shallow repository. Module builds may 
 For highwayhash, first verify the target version and SHA. Do not release directly from a moving branch.
 
 ```sh
-git remote add upstream-highwayhash https://github.com/minio/highwayhash.git
+# Use the upstream repository URL recorded in UPSTREAMS.json, for example:
+# git remote add upstream-highwayhash <upstream-url>
 # Skip the previous line if the remote already exists.
 git fetch --no-tags upstream-highwayhash \
   refs/tags/v1.0.4:refs/tags/upstream/highwayhash/v1.0.4
 ```
 
-This fetch reconstructs the original provenance reference. Recover other remote URLs from `UPSTREAMS.json` `modules[].upstream.repository` (all pointing to `https://github.com/minio/...`). For an update, replace both `v1.0.4` values with the verified upstream tag, fetch it into `upstream/<module>/<version>`, inspect the original commit and diff, then run:
+This fetch reconstructs the original provenance reference. Recover other remote URLs from `UPSTREAMS.json` `modules[].upstream.repository` (the upstream repository URLs are recorded there). For an update, replace both `v1.0.4` values with the verified upstream tag, fetch it into `upstream/<module>/<version>`, inspect the original commit and diff, then run:
 
 ```sh
 git subtree merge --prefix=highwayhash <verified-upstream-commit-sha>
@@ -87,7 +88,7 @@ Inspect patch scope first, especially root CI, module paths, generated code, and
 
 Use directory-prefixed tags such as `highwayhash/v1.0.5`. This is a format example; choose versions according to the release plan. A root `v1.0.5` cannot represent all five modules.
 
-Before release, check the module with `GOWORK=off`, retain its LICENSE/NOTICE materials, execute tests on applicable platforms, and document the upstream baseline and local changes. Original commits and historical tags under `soulteary/otterio-kits` are not OpenStor releases; OpenStor tags are created only after exact-commit verification on `openstor/openstor-kits`. Major upgrades follow Go's `/v2` module-path rules.
+Before release, check the module with `GOWORK=off`, retain its LICENSE/NOTICE materials, execute tests on applicable platforms, and document the upstream baseline and local changes. Original commits and historical tags under the legacy repository are not OpenStor releases; OpenStor tags are created only after exact-commit verification on `openstor/openstor-kits`. Major upgrades follow Go's `/v2` module-path rules.
 
 Merge candidate changes through a PR and verify the exact SHA to be tagged. See [Releasing](RELEASING.md). Original commits reachable from `main` travel with it. Push provenance tags explicitly when needed:
 

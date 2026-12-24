@@ -10,7 +10,7 @@ Be respectful and professional in all interactions. We're here to build great so
 
 ### Prerequisites
 
-- The Go version declared in the repository `go.work`
+- The Go version declared in this module's `go.mod`
 - Git
 - golangci-lint (for linting)
 - Basic understanding of cryptography (helpful but not required)
@@ -25,7 +25,7 @@ Be respectful and professional in all interactions. We're here to build great so
    ```
 3. Add the upstream repository:
    ```bash
-   git remote add upstream https://github.com/minio/sio.git
+   git remote add upstream the upstream project
    ```
 4. Install dependencies:
    ```bash

@@ -4,7 +4,7 @@ The root `quality.yml` contains repository policy checks and independent quality
 
 Formatting includes generated Go files and files under different build tags. Nested `go.mod` files are checked by their corresponding module jobs: `md5-simd` formatting excludes `md5-simd/_gen` because `check-quality.py` skips nested module directories and `_gen` has its own quality matrix entry.
 
-Coverage thresholds are enforced separately by `scripts/check-coverage.py` through `scripts/check-reports.sh coverage` and `.github/workflows/coverage.yml`. See [CI reports](CI_REPORTS.md) for the per-module floors and artifacts. `scripts/check-modules.sh` also enforces the exact `go.mod` inventory (6 active files), `go.work` membership (5 public modules), matching `go 1.27.5` directives, zero `replace` requirements in module paths, and per-module license files.
+Coverage thresholds are enforced separately by `scripts/check-coverage.py` through `scripts/check-reports.sh coverage` and `.github/workflows/coverage.yml`. See [CI reports](CI_REPORTS.md) for the per-module floors and artifacts. `scripts/check-modules.sh` also enforces the exact `go.mod` inventory (6 active files), five public modules plus one auxiliary module, matching `go 1.27.5` directives, zero `replace` requirements in module paths, and per-module license files.
 
 ```sh
 python3 scripts/check-quality.py format md5-simd
@@ -19,7 +19,7 @@ GOBIN=/tmp/openstor-ci-bin bash scripts/install-ci-tool.sh actionlint
 /tmp/openstor-ci-bin/actionlint
 ```
 
-`.github/ci-tools.json` pins Actions, govulncheck, golangci-lint, actionlint, benchstat, Trivy, and PyYAML. The product Go version comes from `go.work` (Go 1.27.5). Action `uses` references require exact release tags or full 40-character commit SHAs recorded in the manifest; `verify-ci-config.py` checks consistency with the manifest, requires one CodeQL version throughout, and rejects `soulteary` action owners outright.
+`.github/ci-tools.json` pins Actions, govulncheck, golangci-lint, actionlint, benchstat, Trivy, and PyYAML. The product Go version comes from the module `go.mod` files (Go 1.27.5). Action `uses` references require exact release tags or full 40-character commit SHAs recorded in the manifest; `verify-ci-config.py` checks consistency with the manifest, requires one CodeQL version throughout, and rejects legacy report-action owners outright.
 
 `.github/actions/setup-ci-tool` caches executables separately per tool. Cache keys include the pinned tool version, Go version, runner platform/architecture, cgo and instruction-set settings, and manifest/installer contents, without fallback across versions. Before reuse, the installer reads Go build metadata and checks package path, version, compiler, and target settings. A mismatch causes reinstallation and another check. Cache misses install the pinned version into an isolated `GOBIN` outside library modules; caching does not change module selection, check scope, or required gates.
 

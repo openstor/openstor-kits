@@ -1,6 +1,6 @@
 # Module security and lint checks
 
-The root `Security` and `Lint` workflows use `GOWORK=off` for every matrix entry, read Go from `go.work` (Go 1.27.5), and name each job by module. Both workflows run on PRs, main pushes, and manual dispatch. Security also retains a weekly schedule.
+The root `Security` and `Lint` workflows use `GOWORK=off` for every matrix entry, read Go from the module `go.mod` files (Go 1.27.5), and name each job by module. Both workflows run on PRs, main pushes, and manual dispatch. Security also retains a weekly schedule.
 
 ## Tool versions
 
@@ -8,7 +8,7 @@ The root `Security` and `Lint` workflows use `GOWORK=off` for every matrix entry
 
 Current pinned versions come from `.github/ci-tools.json` (currently govulncheck `v1.10.0`, golangci-lint `v2.15.0`, CodeQL Action `v4.39.5` pinned to `915412ff23e8b7659517e607487dbeae018f2934`, Trivy CLI `v0.76.2`, and Trivy Action `v0.36.0` pinned to its full SHA). CodeQL uses the action release's linked tool bundle so all module jobs use the same extractor and query packs. When updating CodeQL, change all init/analyze/upload-sarif references and the manifest together, and verify its Go version support.
 
-Allowed external actions keep their existing pins recorded in `.github/ci-tools.json` (`actions/*` tags as currently pinned, full commit SHAs for `actions/setup-go`, CodeQL, and Trivy Action). `soulteary` Actions (including `soulteary/*-action` report generators) are explicitly rejected by `verify-ci-config.py` even if added to the manifest.
+Allowed external actions keep their existing pins recorded in `.github/ci-tools.json` (`actions/*` tags as currently pinned, full commit SHAs for `actions/setup-go`, CodeQL, and Trivy Action). Legacy report-generator Actions are explicitly rejected by `verify-ci-config.py` even if added to the manifest.
 
 Primary references:
 

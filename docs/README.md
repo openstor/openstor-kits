@@ -18,7 +18,7 @@ English is the primary language for repository documentation. Keep new and updat
 
 ## Historical records (legacy kits layout)
 
-These records describe work performed on the legacy otterio-kits layout (six libraries and two helper modules) before OpenStor's greenfield reduction. Their module counts, module paths, toolchain versions, CI configuration, and pending items reflect their dated stages. They are retained for provenance only; use the root [README](../README.md), `go.work`, `UPSTREAMS.json` `current_maintenance`, and current guides for today's requirements.
+These records describe work performed on the legacy openstor-kits layout (six libraries and two helper modules) before OpenStor's greenfield reduction. Their module counts, module paths, toolchain versions, CI configuration, and pending items reflect their dated stages. They are retained for provenance only; use the root [README](../README.md), the module `go.mod` files, `UPSTREAMS.json` `current_maintenance`, and current guides for today's requirements.
 
 - [Implementation plan](IMPLEMENTATION_PLAN.md): initial import scope and acceptance criteria (2026-10-08).
 - [Initial validation](VALIDATION.md): evidence and limitations for initial maintenance commit `31f7ef5` (2026-10-08).

@@ -1,12 +1,12 @@
 > **Status (historical record):** This document describes the legacy kits layout (module paths, module counts, and CI configuration at its dated stage) and is retained for provenance only; it is not a current OpenStor specification.
 
-# otterio-kits multi-module implementation plan
+# openstor-kits multi-module implementation plan
 
 Plan date: 2026-10-08 (Asia/Shanghai).
 
 This document records the initial import plan. Current toolchain requirements and later dependency changes are in the root README and [UPGRADE.md](UPGRADE.md). Initial provenance and original-tree acceptance records remain preserved.
 
-The initial scope was to establish one maintenance repository for six core libraries: preserve fixed upstream baselines and original history, migrate module paths, and define per-module validation, provenance, and independent releases. `minio-go/v7` remains a separate SDK project. otterIO / OC dependency migrations and unreleased upstream fixes are subsequent work.
+The initial scope was to establish one maintenance repository for six core libraries: preserve fixed upstream baselines and original history, migrate module paths, and define per-module validation, provenance, and independent releases. `upstream SDK/v7` remains a separate SDK project. OpenStor / OpenStor CLI dependency migrations and unreleased upstream fixes are subsequent work.
 
 This plan defines steps and acceptance criteria. Actual completion is established by provenance records, import commits, and validation results, not plan checkmarks alone.
 
@@ -15,7 +15,7 @@ This plan defines steps and acceptance criteria. Actual completion is establishe
 Six components reside directly under the repository root, each retaining its own `go.mod`, `go.sum`, original source, tests, test data, and license materials:
 
 ```text
-otterio-kits/
+openstor-kits/
 ├── LICENSE
 ├── README.md
 ├── UPSTREAMS.json
@@ -35,12 +35,12 @@ otterio-kits/
 
 Module paths:
 
-- `github.com/soulteary/otterio-kits/highwayhash`
-- `github.com/soulteary/otterio-kits/sha256-simd`
-- `github.com/soulteary/otterio-kits/simdjson-go`
-- `github.com/soulteary/otterio-kits/sio`
-- `github.com/soulteary/otterio-kits/crc64nvme`
-- `github.com/soulteary/otterio-kits/md5-simd`
+- `github.com/openstor/openstor-kits/highwayhash`
+- `github.com/openstor/openstor-kits/sha256-simd`
+- `github.com/openstor/openstor-kits/simdjson-go`
+- `github.com/openstor/openstor-kits/sio`
+- `github.com/openstor/openstor-kits/crc64nvme`
+- `github.com/openstor/openstor-kits/md5-simd`
 
 Do not add a root release `go.mod` that binds all components to one version. `go.work` is for repository development and joint checks. Every module must build and test independently with `GOWORK=off` so it remains usable outside the workspace.
 
@@ -50,12 +50,12 @@ The initial migration retains package names, public APIs, algorithms, ciphertext
 
 Use the user's existing dependency versions as initial baselines. Before import, resolve each Git tag again and compare its commit with the full SHA below:
 
-- **highwayhash**: upstream `https://github.com/minio/highwayhash.git`, tag `v1.0.4`, commit `070ab1a87a76ab3c81950392f2991dc0ba638585`.
-- **sha256-simd**: upstream `https://github.com/minio/sha256-simd.git`, tag `v1.0.1`, commit `6096f891a77bfe490cbea7a424c821b5fdb92849`.
-- **simdjson-go**: upstream `https://github.com/minio/simdjson-go.git`, tag `v0.4.5`, commit `d82c779820b28b701fc258ee32f5df4ffc368f2d`.
-- **sio**: upstream `https://github.com/minio/sio.git`, tag `v0.5.1`, commit `e1fddaac73108d378e89df17f4c3e2b53e5122c8`.
-- **crc64nvme**: upstream `https://github.com/minio/crc64nvme.git`, tag `v1.1.1`, commit `cc422c7b1355e33091486ab1e6d461aba6fcaf69`.
-- **md5-simd**: upstream `https://github.com/minio/md5-simd.git`, tag `v1.1.2`, commit `776275e0c9a74ceebbd50fe5c1d61b0c80c608df`.
+- **highwayhash**: upstream `the upstream repository URL`, tag `v1.0.4`, commit `070ab1a87a76ab3c81950392f2991dc0ba638585`.
+- **sha256-simd**: upstream `the upstream repository URL`, tag `v1.0.1`, commit `6096f891a77bfe490cbea7a424c821b5fdb92849`.
+- **simdjson-go**: upstream `the upstream repository URL`, tag `v0.4.5`, commit `d82c779820b28b701fc258ee32f5df4ffc368f2d`.
+- **sio**: upstream `the upstream repository URL`, tag `v0.5.1`, commit `e1fddaac73108d378e89df17f4c3e2b53e5122c8`.
+- **crc64nvme**: upstream `the upstream repository URL`, tag `v1.1.1`, commit `cc422c7b1355e33091486ab1e6d461aba6fcaf69`.
+- **md5-simd**: upstream `the upstream repository URL`, tag `v1.1.2`, commit `776275e0c9a74ceebbd50fe5c1d61b0c80c608df`.
 
 These baselines exclude unreleased post-tag changes. Record each upstream default branch separately in `UPSTREAMS.json` for future review; a moving branch cannot replace a fixed commit.
 
@@ -68,7 +68,8 @@ Use **Git subtree imports without `--squash`**. Each component gets its own impo
 Start with a clean working tree and verify the commit:
 
 ```sh
-git remote add upstream-highwayhash https://github.com/minio/highwayhash.git
+# Use the upstream repository URL recorded in UPSTREAMS.json, for example:
+# git remote add upstream-highwayhash <upstream-url>
 git fetch --no-tags upstream-highwayhash master
 git fetch --no-tags upstream-highwayhash refs/tags/v1.0.4
 git rev-parse FETCH_HEAD^{commit}
@@ -82,7 +83,7 @@ Do not fetch only shallow history. Complete baseline ancestry first; missing Git
 Keep two kinds of commits distinct:
 
 1. **Import commits**: component content exactly matches the upstream baseline tree.
-2. **OtterIO maintenance commits**: module paths, internal imports, documentation, license additions, and repository policy changes, each comparable to the baseline.
+2. **OpenStor maintenance commits**: module paths, internal imports, documentation, license additions, and repository policy changes, each comparable to the baseline.
 
 Original commits retain upstream root paths. Inspect them with `git log <baseline-sha>` or `git show <original-sha>:<upstream-path>`; filtering by today's subdirectory may omit upstream history. Continue later subtree imports without squash and do not rebase shared import history.
 
@@ -118,7 +119,7 @@ Acceptance: six distinct import commits, all baseline ancestors reachable, and n
 2. Migrate internal self-imports, examples, and installation instructions while retaining external dependency versions at this stage.
 3. Retain original source headers and Git history; clearly record maintenance changes in modified files.
 4. Maintain upstream URLs, baseline tag/SHA, import SHA, original license materials, path migration, and later patch provenance in `UPSTREAMS.json`.
-5. Keep component README technical content. Root README states independent OtterIO maintenance, six upstream sources, and library purposes.
+5. Keep component README technical content. Root README states independent OpenStor maintenance, six upstream sources, and library purposes.
 6. Preserve required third-party license text and NOTICE materials per independent module; a root summary cannot substitute for distribution materials.
 
 Acceptance: no obsolete self-imports, independently resolvable dependencies, traceable provenance, and differences limited to declared migration/governance changes.
@@ -150,7 +151,7 @@ All six upstream root LICENSE files are Apache-2.0. Preserve additional source c
 - **highwayhash, sio, crc64nvme**: retain original LICENSE files, source headers, and notices; inspect new materials with every patch.
 - **sha256-simd**: retain Go Authors BSD terms in tests, Kristofer Peterson's Apache attribution, ARM64 source comments, and README attribution to Intel. Intel/jocover historical provenance still requires verification; do not claim a complete audit.
 - **simdjson-go**: retain Go Authors headers in `appendfloat_f.go` and `ftoaryu.go`; add complete distributable Go BSD text and record its source.
-- **md5-simd**: retain `LICENSE.Golang`, full Igneous Systems MIT text in assembly, and MinIO attribution; include them in distribution notices.
+- **md5-simd**: retain `LICENSE.Golang`, full Igneous Systems MIT text in assembly, and OpenStor attribution; include them in distribution notices.
 
 Distinguish preserved original text, license materials added for independent distribution, and unverified history. Check applicable notices for binaries, containers, and source archives. This inventory does not replace comprehensive review of dependencies, test assets, or brand names.
 
@@ -158,7 +159,7 @@ Distinguish preserved original text, license materials added for independent dis
 
 Initial import acceptance uses original tests, tree equality, and a minimal migration diff. Before later algorithm/parser/encryption changes, add product-specific regressions:
 
-- **highwayhash**: fixed key/input vectors for 64/128/256-bit outputs, chunked writes, and CPU-implementation equality; representative existing otterIO disk-checksum vectors.
+- **highwayhash**: fixed key/input vectors for 64/128/256-bit outputs, chunked writes, and CPU-implementation equality; representative existing OpenStor disk-checksum vectors.
 - **sha256-simd**: compare with `crypto/sha256` for empty input, block boundaries, large input, Reset, and chunked writes; restore old serialized states when relevant. Assess the AVX512 service path separately.
 - **simdjson-go**: Unicode escapes, floating-point/integer boundaries, filtered traversal, deletion, and build paths. Reproduce upstream issue reports before deciding on patches.
 - **sio**: publicly distributable fixed key/nonce/version/ciphertext fixtures; old-ciphertext decryption, truncation/tamper detection, chunking, and protocol-version compatibility. Specify compatibility boundaries for key-derivation changes.
@@ -184,12 +185,12 @@ Retain recorded original Git objects and `refs/tags/upstream/<module>/<baseline-
 
 Go submodule tags use directory prefixes such as `highwayhash/v1.0.5` and `simdjson-go/v0.4.6`. These examples define format and do not create releases.
 
-- Distinguish original upstream versions from published OtterIO versions in release notes.
+- Distinguish original upstream versions from published OpenStor versions in release notes.
 - Preserve upstream tags under `upstream/<component>/<tag>` to avoid collisions; these are not Go module release tags.
 - Release each module according to its own changes; a single-library fix does not require tagging all six.
 - Do not casually withdraw or move public tags. Evaluate `/v2` paths under Go major-version rules for incompatible APIs.
 - Before release, resolve each module in a temporary external consumer with `GOWORK=off`; verify tags, module paths, license materials, and public provenance.
-- Record baseline, OtterIO patches, minimum Go version, validation hardware, and known limitations per release.
+- Record baseline, OpenStor patches, minimum Go version, validation hardware, and known limitations per release.
 
 ## 9. Subsequent scope and priorities
 
@@ -197,7 +198,7 @@ After the initial import:
 
 1. Review merged but unreleased md5-simd/simdjson-go fixes and decide scope using reproductions.
 2. Evaluate standard-library substitution for actual product SHA256 usage; preserving the library baseline does not promise continued use of every implementation.
-3. Establish an independent `otterio-go` SDK fork, then coordinate otterIO / OC dependency paths and API types.
+3. Establish an independent `openstor-go` SDK fork, then coordinate OpenStor / OpenStor CLI dependency paths and API types.
 4. Run product regressions for HighwayHash disk checksums, SIO historical ciphertext, and SIMD hardware paths.
 5. Select first independent releases, push remotely, verify module downloads, and publish formal versions.
 

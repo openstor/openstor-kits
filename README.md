@@ -1,31 +1,38 @@
-# OpenStor Kits
-
 <div align="center">
 
-[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](./LICENSE) [![Go](https://img.shields.io/badge/Go-1.27.5-00ADD8.svg?logo=go&logoColor=white)](./go.work) [![GitHub](https://img.shields.io/badge/GitHub-openstor%2Fopenstor--kits-181717.svg?logo=github)](https://github.com/openstor/openstor-kits) [![Modules](https://github.com/openstor/openstor-kits/actions/workflows/ci.yml/badge.svg)](https://github.com/openstor/openstor-kits/actions/workflows/ci.yml) [![Quality](https://github.com/openstor/openstor-kits/actions/workflows/quality.yml/badge.svg)](https://github.com/openstor/openstor-kits/actions/workflows/quality.yml) [![Coverage](https://github.com/openstor/openstor-kits/actions/workflows/coverage.yml/badge.svg)](https://github.com/openstor/openstor-kits/actions/workflows/coverage.yml)
+[![OpenStor Kits — Hashing, Checksums & Streaming Encryption](./.github/openstor-kits-banner.svg)](https://github.com/openstor/openstor-kits)
+
+# OpenStor Kits
+
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](./LICENSE)
+[![Go](https://img.shields.io/badge/Go-1.27.5-00ADD8.svg?logo=go&logoColor=white)](./md5-simd/go.mod)
+[![GitHub](https://img.shields.io/badge/GitHub-openstor%2Fopenstor--kits-181717.svg?logo=github)](https://github.com/openstor/openstor-kits)
+[![Modules](https://github.com/openstor/openstor-kits/actions/workflows/ci.yml/badge.svg)](https://github.com/openstor/openstor-kits/actions/workflows/ci.yml)
+[![Quality](https://github.com/openstor/openstor-kits/actions/workflows/quality.yml/badge.svg)](https://github.com/openstor/openstor-kits/actions/workflows/quality.yml)
+[![Coverage](https://github.com/openstor/openstor-kits/actions/workflows/coverage.yml/badge.svg)](https://github.com/openstor/openstor-kits/actions/workflows/coverage.yml)
 
 </div>
 
 OpenStor Kits is a collection of five independent core Go libraries for hashing, checksums, and streaming encryption, maintained for OpenStor under `github.com/openstor/openstor-kits`. Each library has its own `go.mod`, tests, license materials, and release tags.
 
 > [!IMPORTANT]
-> OpenStor Kits is an independent collection of upstream-derived Go libraries and is **not** affiliated with, endorsed by, or sponsored by MinIO, Inc. Original copyright notices and applicable license materials are retained; see [licenses and provenance](./docs/LICENSES.md), [NOTICE](./NOTICE), and [UPSTREAMS.json](./UPSTREAMS.json).
+> OpenStor Kits is an independent collection of upstream-derived Go libraries and is **not** affiliated with, endorsed by, or sponsored by any upstream project. Original copyright notices and applicable license materials are retained; see [licenses and provenance](./docs/LICENSES.md), [NOTICE](./NOTICE), and [UPSTREAMS.json](./UPSTREAMS.json).
 
 ## Libraries
 
 Module paths use `github.com/openstor/openstor-kits/<directory>`. Original package names and public APIs are retained; consumers import the OpenStor paths directly.
 
-- [`highwayhash`](highwayhash/README.md): keyed HighwayHash, imported from `minio/highwayhash v1.0.4`.
-- [`sha256-simd`](sha256-simd/README.md): CPU-accelerated SHA-256, imported from `minio/sha256-simd v1.0.1`.
-- [`sio`](sio/README.md): DARE streaming encryption, imported from `minio/sio v0.5.1`.
-- [`crc64nvme`](crc64nvme/README.md): CRC-64/NVME, imported from `minio/crc64nvme v1.1.1`.
-- [`md5-simd`](md5-simd/README.md): parallel MD5, initially imported from `minio/md5-simd v1.1.2` and updated through upstream commit `9079a805` (2025-04-02, unreleased master changes).
+- [`highwayhash`](highwayhash/README.md): keyed HighwayHash, based on upstream `highwayhash v1.0.4`.
+- [`sha256-simd`](sha256-simd/README.md): CPU-accelerated SHA-256, based on upstream `sha256-simd v1.0.1`.
+- [`sio`](sio/README.md): DARE streaming encryption, based on upstream `sio v0.5.1`.
+- [`crc64nvme`](crc64nvme/README.md): CRC-64/NVME, based on upstream `crc64nvme v1.1.1`.
+- [`md5-simd`](md5-simd/README.md): parallel MD5, initially based on upstream `md5-simd v1.1.2` and updated through upstream commit `9079a805` (2025-04-02, unreleased master changes).
 
 ## Development and validation
 
-`go.work` declares `go 1.27.5` and includes exactly the five public modules. All five public `go.mod` files and the auxiliary generator module `md5-simd/_gen/go.mod` declare `go 1.27.5` and contain zero `replace` directives. There are exactly six active `go.mod` files; `md5-simd/_gen` is an upstream assembly generator, not a published runtime library and not a member of `go.work`.
+Each of the five public modules and the auxiliary generator module `md5-simd/_gen` declares `go 1.27.5` and contains zero `replace` directives. There are exactly six active `go.mod` files; `md5-simd/_gen` is an upstream assembly generator, not a published runtime library. No repository `go.work` is tracked.
 
-Every module builds and tests independently with `GOWORK=off`. CI reads the toolchain version from `go.work` and runs each public module on Linux amd64, macOS arm64, and Windows amd64.
+Every module builds and tests independently with `GOWORK=off`. CI reads the toolchain version from the module `go.mod` files and runs each public module on Linux amd64, macOS arm64, and Windows amd64.
 
 Run these commands from the repository root with Go 1.27.5:
 
@@ -46,7 +53,7 @@ The check script runs modules independently with `GOWORK=off`, collects results 
 
 ## History, provenance, and releases
 
-Each MinIO upstream was originally imported using a subtree merge without `--squash`, preserving the fixed version's original commit SHAs, authors, and ancestry. OpenStor Kits is independently maintained under [openstor/openstor-kits](https://github.com/openstor/openstor-kits), derived from `soulteary/otterio-kits` at commit `20872dc2aeff94f0edea166fa1c6018da9c923d3`; the legacy module is not a runtime dependency.
+Each OpenStor upstream was originally imported using a subtree merge without `--squash`, preserving the fixed version's original commit SHAs, authors, and ancestry. OpenStor Kits is independently maintained under [openstor/openstor-kits](https://github.com/openstor/openstor-kits); provenance for the imported upstream baselines is retained in [UPSTREAMS.json](./UPSTREAMS.json) and [licenses and provenance](./docs/LICENSES.md). Legacy module paths are not runtime dependencies.
 
 [UPSTREAMS.json](UPSTREAMS.json) records upstream and import SHAs for the five retained modules, immutable initial provenance, historical maintenance updates, and the historical provenance of removed modules. Filtering history by the current subdirectory may omit upstream commits; inspect them with `git log <upstream-sha>` or `git show <upstream-sha>:<original-path>`.
 

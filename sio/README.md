@@ -1,4 +1,4 @@
-> **OpenStor maintenance note:** This module is independently maintained by OpenStor as `github.com/openstor/openstor-kits/sio`, derived from `soulteary/otterio-kits` and based on MinIO `sio` `v0.5.1`. Module paths and install examples below use the OpenStor path. Other upstream documentation, attribution, benchmark figures and source links are retained for reference. OpenStor release tags use the `<directory>/vX.Y.Z` form under `https://github.com/openstor/openstor-kits/tags`; legacy OtterIO tags belong to the prior repository. See the [repository maintenance guide](../docs/MAINTENANCE.md).
+> **OpenStor maintenance note:** This module is independently maintained by OpenStor as `github.com/openstor/openstor-kits/sio`, derived from the legacy kits repository and based on the upstream `sio` `v0.5.1`. Module paths and install examples below use the OpenStor path. Other upstream documentation, attribution, benchmark figures and source links are retained for reference. OpenStor release tags use the `<directory>/vX.Y.Z` form under `https://github.com/openstor/openstor-kits/tags`; legacy tags belong to the prior repository. See the [repository maintenance guide](../docs/MAINTENANCE.md).
 
 # Secure IO
 
@@ -55,7 +55,7 @@ Its main properties are:
 
 **Install:** `go get -u github.com/openstor/openstor-kits/sio`
 
-The upstream documentation describes DARE and `github.com/minio/sio` as stable and production-ready. This fork has its own releases and validation; see the [maintenance guide](../docs/MAINTENANCE.md).
+The upstream documentation describes DARE and the upstream `sio` module as stable and production-ready. This fork has its own releases and validation; see the [maintenance guide](../docs/MAINTENANCE.md).
 
 We also provide a CLI tool to en/decrypt arbitrary data streams directly from
 your command line:

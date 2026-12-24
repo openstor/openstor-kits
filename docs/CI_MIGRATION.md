@@ -8,7 +8,7 @@ Executable workflows are retained only in the root `.github/workflows`. The eigh
 
 ## Migrated checks
 
-The following work was implemented across five CI PRs. Commands run per module, and Go is read from `go.work` instead of retaining an obsolete Go version matrix.
+The following work was implemented across five CI PRs. Commands run per module, and Go is read from the module `go.mod` files instead of retaining an obsolete Go version matrix.
 
 - `highwayhash/go.yml`: three-platform tests, noasm, vet, and original golangci-lint rules moved to module test, quality, and lint workflows.
 - `highwayhash/codeql.yml`: CodeQL and weekly scans moved to the root security workflow, using the same pinned version as CRC64.

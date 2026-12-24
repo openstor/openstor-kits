@@ -80,8 +80,8 @@ def select_modules(paths):
                        if path.startswith(module + "/")), None)
         if module:
             selected.add(module)
-        elif path.startswith((".github/", "scripts/")) or path in ("go.work", "go.work.sum", "UPSTREAMS.json"):
-            return set(ALL_MODULES), "shared CI, workspace or source policy changed"
+        elif path.startswith((".github/", "scripts/")) or path in ("UPSTREAMS.json",):
+            return set(ALL_MODULES), "shared CI or source policy changed"
         elif path.endswith(".md") and ("/" not in path or path.startswith("docs/")):
             continue
         else:

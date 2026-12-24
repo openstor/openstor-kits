@@ -1,4 +1,4 @@
-# Updated by otterio-kits maintainers on 2026-10-08: share pinned v2 tool and migrate gomodguard.
+# Updated by OpenStor maintainers on 2026-10-08: share pinned v2 tool and migrate gomodguard.
 version: "2"
 linters:
   default: none

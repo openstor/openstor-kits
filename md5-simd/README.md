@@ -1,4 +1,4 @@
-> **OpenStor maintenance note:** This module is independently maintained by OpenStor as `github.com/openstor/openstor-kits/md5-simd`, derived from `soulteary/otterio-kits` and based on MinIO `md5-simd` `v1.1.2`. Module paths and install examples below use the OpenStor path. Other upstream documentation, attribution, benchmark figures and source links are retained for reference. OpenStor release tags use the `<directory>/vX.Y.Z` form under `https://github.com/openstor/openstor-kits/tags`; legacy OtterIO tags belong to the prior repository. See the [repository maintenance guide](../docs/MAINTENANCE.md).
+> **OpenStor maintenance note:** This module is independently maintained by OpenStor as `github.com/openstor/openstor-kits/md5-simd`, derived from the legacy kits repository and based on the upstream `md5-simd` `v1.1.2`. Module paths and install examples below use the OpenStor path. Other upstream documentation, attribution, benchmark figures and source links are retained for reference. OpenStor release tags use the `<directory>/vX.Y.Z` form under `https://github.com/openstor/openstor-kits/tags`; legacy tags belong to the prior repository. See the [repository maintenance guide](../docs/MAINTENANCE.md).
 
 # md5-simd
 
@@ -6,7 +6,7 @@ This is a SIMD accelerated MD5 package, allowing up to either 8 (AVX2) or 16 (AV
 
 It was originally based on the [md5vec](https://github.com/igneous-systems/md5vec) repository by Igneous Systems, but has been made more flexible by amongst others supporting different message sizes per lane and adding AVX512.
 
-`md5-simd` integrates a similar mechanism as described in [minio/sha256-simd](../sha256-simd/README.md#support-for-avx512) for making it easy for clients to take advantages of the parallel nature of the MD5 calculation. This will result in reduced overall CPU load.
+`md5-simd` integrates a similar mechanism as described in [openstor/sha256-simd](../sha256-simd/README.md#support-for-avx512) for making it easy for clients to take advantages of the parallel nature of the MD5 calculation. This will result in reduced overall CPU load.
 
 It is important to understand that `md5-simd` **does not speed up** a single threaded MD5 hash sum.
 Rather it allows multiple __independent__  MD5 sums to be computed in parallel on the same CPU core,

@@ -14,7 +14,7 @@ Git tag: crc64nvme/v1.0.0
 go.mod requirement: github.com/openstor/openstor-kits/crc64nvme v1.0.0
 ```
 
-The version numbers above are format illustrations only. Tags from the legacy `soulteary/otterio-kits` repository do not publish OpenStor module paths and cannot be consumed as `github.com/openstor/openstor-kits/...` versions.
+The version numbers above are format illustrations only. Tags from the legacy repository do not publish OpenStor module paths and cannot be consumed as `github.com/openstor/openstor-kits/...` versions.
 
 Semantic versioning applies independently per module: patch for fixes, minor for compatible new APIs, and a new major for incompatible public APIs or promised behavior in stable modules. Retain `v0` maturity where a module has not committed to a `v1` API (`sio` is `v0` at its baseline). For `v2` and later, migrate module/import paths to `/v2` or the corresponding suffix, for example `github.com/openstor/openstor-kits/crc64nvme/v2` with tag `crc64nvme/v2.0.0`.
 
@@ -30,9 +30,9 @@ import (
 )
 ```
 
-The five public modules, the auxiliary generator module `md5-simd/_gen`, and `go.work` all declare `go 1.27.5`. This is the minimum consumer Go requirement, not merely a CI compiler preference. Older toolchains cannot use these modules with `GOTOOLCHAIN=local`.
+The five public modules and the auxiliary generator module `md5-simd/_gen` all declare `go 1.27.5`. This is the minimum consumer Go requirement, not merely a CI compiler preference. Older toolchains cannot use these modules with `GOTOOLCHAIN=local`.
 
-`md5-simd/_gen` is an assembly generator outside `go.work` and the runtime release list; it receives no library release tags. No `go.mod` contains a local `replace`. Go module download archives exclude `md5-simd/_gen` because it has its own nested `go.mod`.
+`md5-simd/_gen` is an assembly generator outside the runtime release list; it receives no library release tags. No `go.mod` contains a local `replace`. Go module download archives exclude `md5-simd/_gen` because it has its own nested `go.mod`.
 
 ## Preparing a candidate commit
 
@@ -55,7 +55,7 @@ Check out `$release_commit` on a local candidate branch (or use an existing revi
 
 ## Checking the independent module
 
-Root `go.work` supports joint repository development; consumers cannot rely on it to fill missing dependencies. Checks must disable the workspace. Scripts already enforce `GOWORK=off` and readonly module metadata. For a single candidate, run with Go 1.27.5:
+Consumers cannot rely on a workspace to fill missing dependencies. Scripts enforce `GOWORK=off` and readonly module metadata. For a single candidate, run with Go 1.27.5:
 
 ```sh
 python3 scripts/verify-upstreams.py
@@ -71,11 +71,11 @@ bash scripts/check-modules.sh cross "$release_module"
 bash scripts/check-reports.sh coverage "$release_module" "/tmp/openstor-coverage/$release_module"
 ```
 
-Use the toolchain declared in `go.work` (Go 1.27.5). `tidy` checks metadata with `-diff` and does not rewrite files; do not release while ignoring its failures. `cross` only compiles and does not prove runtime correctness on the target. `noasm` validates portable algorithms where supplied by upstream; `sio` has no `noasm` build tag. Record the hardware capabilities (AVX2, AVX512, SHA extensions, PCLMUL) and platforms actually exercised for specialized assembly paths.
+Use the toolchain declared in the module `go.mod` files (Go 1.27.5). `tidy` checks metadata with `-diff` and does not rewrite files; do not release while ignoring its failures. `cross` only compiles and does not prove runtime correctness on the target. `noasm` validates portable algorithms where supplied by upstream; `sio` has no `noasm` build tag. Record the hardware capabilities (AVX2, AVX512, SHA extensions, PCLMUL) and platforms actually exercised for specialized assembly paths.
 
 For MD5 generator or generated-assembly changes, also run `bash scripts/check-modules.sh tools md5-simd/_gen` and `bash scripts/check-modules.sh test md5-simd`. Review the selected module's complete CI results: quality, lint, govulncheck, CodeQL, coverage, and native Linux/macOS/Windows tests. Platform or assembly changes also require relevant extended-platform results. See [CI_TESTS.md](CI_TESTS.md) and [CI_SECURITY.md](CI_SECURITY.md).
 
-The five public libraries currently have no `require` dependencies on one another. If such dependencies are introduced, release the dependency first, pin its public version in the dependent module's `go.mod`, and validate with `GOWORK=off` and zero local `replace`. Do not publish relying on `go.work`.
+The five public libraries currently have no `require` dependencies on one another. If such dependencies are introduced, release the dependency first, pin its public version in the dependent module's `go.mod`, and validate with `GOWORK=off` and zero local `replace`. Do not publish relying on a local workspace.
 
 ## Manually running CI at the same SHA
 
@@ -183,7 +183,7 @@ Never delete, force-move, or overwrite public tags. Publish a new patch version 
 
 After recording CI links, the formal tag, and the Release, retain candidate branches or remove them when maintainers confirm they are no longer needed. Removing a candidate branch does not affect its published tag.
 
-Finally, prepare separate dependency-update changes in OpenStor consumers (such as the server and CLI repositories) that explicitly switch imports to `github.com/openstor/openstor-kits/<module>` and pin published versions. Publishing kits tags does not automatically replace consumer `github.com/minio/*` dependencies. Run product regressions separately for disk checksums and existing ciphertext.
+Finally, prepare separate dependency-update changes in OpenStor consumers (such as the server and CLI repositories) that explicitly switch imports to `github.com/openstor/openstor-kits/<module>` and pin published versions. Publishing kits tags does not automatically replace consumer `github.com/openstor/*` dependencies. Run product regressions separately for disk checksums and existing ciphertext.
 
 ## Official rules
 

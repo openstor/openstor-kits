@@ -8,4 +8,4 @@
 - Raise the minimum consumer Go version from 1.27.1 to 1.27.2 and refresh cpuid/x/sys dependencies.
 - Document source provenance and remove obsolete ARM64 backend benchmarks. No cross-platform performance guarantee is made.
 
-See PROVENANCE.md and UPSTREAMS.json for evidence and the retained upstream baseline (minio/sha256-simd v1.0.1). Historical tags remain intact.
+See PROVENANCE.md and UPSTREAMS.json for evidence and the retained upstream baseline (openstor/sha256-simd v1.0.1). Historical tags remain intact.

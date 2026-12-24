@@ -27,17 +27,14 @@ BANNED_ACTIONS = (
 
 
 class GreenfieldInventoryTests(unittest.TestCase):
-    def test_go_work_has_go_127_5_and_exact_five_modules(self):
-        result = subprocess.run(
-            ["go", "work", "edit", "-json", str(ROOT / "go.work")],
+    def test_no_repository_go_work_is_tracked(self):
+        for name in ("go.work", "go.work.sum"):
+            self.assertFalse((ROOT / name).exists(), f"{name} must not be tracked")
+        tracked = subprocess.run(
+            ["git", "-C", str(ROOT), "ls-files", "go.work", "go.work.sum"],
             check=True, capture_output=True, text=True,
-        )
-        data = json.loads(result.stdout)
-        self.assertEqual(data.get("Go"), "1.27.5")
-        expected_use = [f"./{module}" for module in PUBLIC_MODULES]
-        actual_use = sorted(entry["DiskPath"] for entry in data.get("Use", []))
-        self.assertEqual(actual_use, sorted(expected_use))
-        self.assertFalse(data.get("Replace"), "go.work must not contain replace directives")
+        ).stdout.strip()
+        self.assertEqual(tracked, "", "go.work files must not be tracked")
 
     def test_exactly_six_go_mod_files_with_expected_paths_and_go_version(self):
         actual_files = sorted(
@@ -74,7 +71,7 @@ class GreenfieldInventoryTests(unittest.TestCase):
 
     def test_no_soulteary_report_actions_in_ci_or_scripts(self):
         offenders = []
-        targets = [ROOT / "go.work"]
+        targets = []
         for directory in (ROOT / ".github", ROOT / "scripts"):
             targets.extend(path for path in directory.rglob("*") if path.is_file())
         for path in targets:

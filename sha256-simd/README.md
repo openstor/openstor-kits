@@ -1,4 +1,4 @@
-> **OpenStor maintenance note:** This module is independently maintained by OpenStor as `github.com/openstor/openstor-kits/sha256-simd`, derived from `soulteary/otterio-kits` and based on MinIO `sha256-simd` `v1.0.1`. Module paths and install examples below use the OpenStor path. Other upstream documentation, attribution, benchmark figures and source links are retained for reference. OpenStor release tags use the `<directory>/vX.Y.Z` form under `https://github.com/openstor/openstor-kits/tags`; legacy OtterIO tags belong to the prior repository. See the [repository maintenance guide](../docs/MAINTENANCE.md).
+> **OpenStor maintenance note:** This module is independently maintained by OpenStor as `github.com/openstor/openstor-kits/sha256-simd`, derived from the legacy kits repository and based on the upstream `sha256-simd` `v1.0.1`. Module paths and install examples below use the OpenStor path. Other upstream documentation, attribution, benchmark figures and source links are retained for reference. OpenStor release tags use the `<directory>/vX.Y.Z` form under `https://github.com/openstor/openstor-kits/tags`; legacy tags belong to the prior repository. See the [repository maintenance guide](../docs/MAINTENANCE.md).
 
 # sha256-simd
 
@@ -16,7 +16,7 @@ The AVX512 version is based on the Intel's "multi-buffer crypto library for IPSe
 
 ## Support for Intel SHA Extensions
 
-Support for the Intel SHA Extensions has been added by Kristofer Peterson (@svenski123), originally developed for spacemeshos [here](https://github.com/spacemeshos/POET/issues/23). On CPUs that support it (known thus far Intel Celeron J3455 and AMD Ryzen) it gives a significant boost in performance (with thanks to @AudriusButkevicius for reporting the results; full results [here](https://github.com/minio/sha256-simd/pull/37#issuecomment-451607827)).
+Support for the Intel SHA Extensions has been added by Kristofer Peterson (@svenski123), originally developed for spacemeshos [here](https://github.com/spacemeshos/POET/issues/23). On CPUs that support it (known thus far Intel Celeron J3455 and AMD Ryzen) it gives a significant boost in performance (with thanks to @AudriusButkevicius for reporting the results; full results here).
 
 ```
 $ benchcmp avx2.txt sha-ext.txt
@@ -62,7 +62,7 @@ Note that, because of the scheduling overhead, for small messages (< 1 MB) you w
 * Try to Write() messages in multiples of 64 bytes.
 * Try to keep the overall length of messages to a roughly similar size ie. 5 MB (this way all 16 ‘lanes’ in the AVX512 computations are contributing as much as possible).
 
-More detailed information can be found in this [blog](https://blog.minio.io/accelerate-sha256-up-to-8x-over-3-gb-s-per-core-with-avx512-a0b1d64f78f) post including scaling across cores.
+More detailed information can be found in this blog post including scaling across cores.
 
 ## Drop-In Replacement
 
@@ -92,11 +92,11 @@ Below is the speed in MB/s for a single core (ranked fast to slow) for blocks la
 
 ## asm2plan9s
 
-In order to be able to work more easily with AVX512/AVX2 instructions, a separate tool was developed to convert SIMD instructions into the corresponding BYTE sequence as accepted by Go assembly. See [asm2plan9s](https://github.com/minio/asm2plan9s) for more information.
+In order to be able to work more easily with AVX512/AVX2 instructions, a separate tool was developed to convert SIMD instructions into the corresponding BYTE sequence as accepted by Go assembly. See asm2plan9s for more information.
 
 ## Why and benefits
 
-One of the most performance sensitive parts of the [Minio](https://github.com/minio/minio) object storage server is related to SHA256 hash sums calculations. For instance during multi part uploads each part that is uploaded needs to be verified for data integrity by the server.
+One of the most performance sensitive parts of the OpenStor object storage server is related to SHA256 hash sums calculations. For instance during multi part uploads each part that is uploaded needs to be verified for data integrity by the server.
 
 Other applications that can benefit from enhanced SHA256 performance are deduplication in storage systems, intrusion detection, version control systems, integrity checking, etc.
 

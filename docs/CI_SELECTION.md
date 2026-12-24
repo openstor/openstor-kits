@@ -5,10 +5,10 @@ The repository has eight gated root CI entry points plus the reusable `.github/w
 ## Selection rules
 
 - Select five runtime modules independently: `highwayhash`, `sha256-simd`, `sio`, `crc64nvme`, and `md5-simd`.
-- Select one auxiliary module independently: `md5-simd/_gen`, the MD5 assembly generator. It has its own `go.mod` and is outside `go.work`.
+- Select one auxiliary module independently: `md5-simd/_gen`, the MD5 assembly generator. It has its own `go.mod`.
 - A `md5-simd/_gen` change also selects the `md5-simd` runtime module (via `DEPENDENTS`) to cover consumers of generated code. A runtime-only MD5 change does not rerun the generator.
 - Match helper modules by longest directory prefix first. Tests, assembly, dependencies, configuration, and documentation within a module all select that module.
-- Changes to root `.github/`, `scripts/`, `go.work`, `go.work.sum`, or `UPSTREAMS.json` select everything (`ALL_MODULES`: 5 runtime + 1 auxiliary = 6 active `go.mod` modules). Unclassified paths also conservatively select everything, including stray paths from removed modules, new modules, root LICENSE/NOTICE, and code under `docs/`.
+- Changes to root `.github/`, `scripts/`, or `UPSTREAMS.json` select everything (`ALL_MODULES`: 5 runtime + 1 auxiliary = 6 active `go.mod` modules). Unclassified paths also conservatively select everything, including stray paths from removed modules, new modules, root LICENSE/NOTICE, and code under `docs/`.
 - Changes limited to root Markdown files and Markdown under `docs/` (without code or unclassified files) skip module checks. Quality still runs repository policy, workflow validation, Python policy tests, and original-history checks.
 
 Quality, lint, and govulncheck cover selected runtime and auxiliary modules (up to 6 modules). Three-platform tests, coverage, CodeQL, and benchmark smoke/measurement jobs cover selected runtime modules (up to 5). Trivy runs only when `sio` is selected. The generator check runs through its auxiliary entry point. Extended checks select affected entries from SHA256's architecture matrix and CRC64's Linux 386 short tests. Fuzzing selects SIO's five fuzz targets. PR benchmarks remain single-iteration smoke tests; manual runs retain same-runner baseline comparisons.

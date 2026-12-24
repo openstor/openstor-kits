@@ -4,7 +4,7 @@
 
 Date: 2026-10-08 (Asia/Shanghai). Local toolchain: `go1.27.1 darwin/arm64`.
 
-This historical record preserves acceptance results for initial maintenance commit `31f7ef5`. See [UPGRADE.md](UPGRADE.md) for later toolchain/dependency upgrades and CI fixes. Current requirements come from the root README, `go.work`, and CI.
+This historical record preserves acceptance results for initial maintenance commit `31f7ef5`. See [UPGRADE.md](UPGRADE.md) for later toolchain/dependency upgrades and CI fixes. Current requirements come from the root README, the module `go.mod` files, and CI.
 
 ## Completed maintenance baseline
 
@@ -27,7 +27,7 @@ Six module NOTICE files, two full Go BSD texts, and MD5's full Igneous MIT text 
 
 ## Checks actually performed
 
-The following checks passed at this stage. Go caches were `/private/tmp/otterio-compat-modcache` and `/private/tmp/otterio-kits-gocache`; existing module declarations constrained downloads, and checks used readonly metadata.
+The following checks passed at this stage. Go caches were `/private/tmp/openstor-compat-modcache` and `/private/tmp/openstor-kits-gocache`; existing module declarations constrained downloads, and checks used readonly metadata.
 
 - `python3 scripts/verify-upstreams.py`: full history, ancestry, six original trees, imported subtrees, original commit counts, and provenance tags.
 - `bash scripts/check-modules.sh layout`: all eight go.mod files discovered; the workspace contained exactly six runtime modules; per-module license materials complete. Temporary copies confirmed failure for an unregistered new module and an omitted workspace module.
@@ -49,6 +49,6 @@ Local `simdjson.SupportedCPU()` returned false. ARM64 has no SIMDJSON parser imp
 
 At initial acceptance, root CI was configured for full-history verification, Go 1.27.1 Linux amd64/macOS ARM64, and Go 1.24 compatibility checks. Linux amd64 required AVX2/CLMUL to avoid all parser tests skipping. Remote CI, CPUs beyond the local host, and Go 1.24 checks had not run and could not be reported as passed. This describes the initial configuration, not the current workflows.
 
-No otterIO / OC dependency switch, existing-disk checksum regression, historical-ciphertext product regression, or post-tag unreleased patches were included. Remaining license-history checks are documented in [LICENSES.md](LICENSES.md).
+No OpenStor / OpenStor CLI dependency switch, existing-disk checksum regression, historical-ciphertext product regression, or post-tag unreleased patches were included. Remaining license-history checks are documented in [LICENSES.md](LICENSES.md).
 
 This initial stage did not push remotely or create formal releases. The next stage was to review unreleased fixes and data compatibility, then arrange independent releases and product migrations.

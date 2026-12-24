@@ -145,7 +145,7 @@ class GitSelectionTests(unittest.TestCase):
 
     def test_shared_configuration_selects_every_module(self):
         for path in ("scripts/check.sh", ".github/workflows/ci.yml", ".github/ci-tools.json",
-                     "go.work", "go.work.sum", "UPSTREAMS.json", "LICENSE", "NOTICE"):
+                     "UPSTREAMS.json", "LICENSE", "NOTICE"):
             with self.subTest(path=path):
                 self.assertEqual(selector.select_modules([path])[0], set(selector.ALL_MODULES))
 

@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Copyright 2026 otterIO contributors.
 # SPDX-License-Identifier: Apache-2.0
-# Check each module without allowing go.work to supply missing dependencies.
+# Check each module in isolation without a repository workspace.
 set -euo pipefail
 
 usage() {
   cat <<'USAGE'
 Usage: scripts/check-modules.sh [layout|verify|test|short|race|race-short|noasm|cross|tools|architectures] [module ...]
 
-  layout  Check all go.mod directories, go.work membership and license files.
+  layout  Check all go.mod directories, matching Go directives and license files.
   verify  Check module paths, dependency graphs and cached sums (including tools).
   test    Run the original tests on the host platform (default).
   short   Run upstream short tests (including native Linux/386 checks).
@@ -43,8 +43,8 @@ esac
 
 repo_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 release_modules=(highwayhash sha256-simd sio crc64nvme md5-simd)
-# Retain upstream tooling as a nested module, but do not publish it as a library
-# or include it in go.work. Runtime modules use no local replaces.
+# Retain upstream tooling as a nested module, but do not publish it as a library.
+# Runtime modules use no local replaces.
 auxiliary_modules=(md5-simd/_gen)
 modules=("${release_modules[@]}")
 if [[ "$mode" == verify ]]; then
@@ -81,8 +81,7 @@ require_file() {
 }
 
 check_layout() {
-  local expected_modules actual_modules expected_workspace actual_workspace
-  local module module_file module_dir workspace_path workspace_go module_go
+  local expected_modules actual_modules module module_file module_dir module_go expected_go
   expected_modules=$(printf '%s\n' "${release_modules[@]}" "${auxiliary_modules[@]}" | LC_ALL=C sort)
   actual_modules=$(
     find "$repo_dir" -type d \( -name .git -o -name .agents -o -name .codex \) -prune -o -type f -name go.mod -print |
@@ -96,38 +95,18 @@ check_layout() {
     printf 'Expected:\n%s\nDiscovered:\n%s\n' "$expected_modules" "$actual_modules" >&2
     exit 1
   fi
-  require_file "$repo_dir/go.work"
-  workspace_go=$(go work edit -json "$repo_dir/go.work" | awk -F '"' '/"Go":/ {print $4}')
+  if [[ -e "$repo_dir/go.work" || -e "$repo_dir/go.work.sum" ]]; then
+    echo "Repository-level Go workspace files are not tracked; test each module with GOWORK=off." >&2
+    exit 1
+  fi
+  expected_go=$(cd "$repo_dir/${release_modules[0]}" && go mod edit -json | awk -F '"' '/"Go":/ {print $4}')
   for module in "${release_modules[@]}" "${auxiliary_modules[@]}"; do
     module_go=$(cd "$repo_dir/$module" && go mod edit -json | awk -F '"' '/"Go":/ {print $4}')
-    if [[ "$module_go" != "$workspace_go" ]]; then
-      echo "$module/go.mod uses Go $module_go; expected workspace version $workspace_go." >&2
+    if [[ "$module_go" != "$expected_go" ]]; then
+      echo "$module/go.mod uses Go $module_go; expected $expected_go." >&2
       exit 1
     fi
   done
-  expected_workspace=$(
-    for module in "${release_modules[@]}"; do
-      (cd "$repo_dir/$module" && pwd)
-    done | LC_ALL=C sort
-  )
-  actual_workspace=$(
-    # go work edit only parses the file: the compatibility job may use a Go
-    # version older than go.work while independently testing each go.mod.
-    go work edit -json "$repo_dir/go.work" |
-      awk -F '"' '/"DiskPath":/ {print $4}' |
-      while IFS= read -r workspace_path; do
-        if [[ "$workspace_path" == /* ]]; then
-          (cd "$workspace_path" && pwd)
-        else
-          (cd "$repo_dir/$workspace_path" && pwd)
-        fi
-      done | LC_ALL=C sort
-  )
-  if [[ "$actual_workspace" != "$expected_workspace" ]]; then
-    echo "go.work must contain exactly the five release modules, without duplicates or auxiliary tools." >&2
-    printf 'Expected:\n%s\nWorkspace:\n%s\n' "$expected_workspace" "$actual_workspace" >&2
-    exit 1
-  fi
   for module in "${release_modules[@]}"; do
     require_file "$repo_dir/$module/LICENSE"
     require_file "$repo_dir/$module/NOTICE"
@@ -139,7 +118,7 @@ check_layout() {
   done
   require_file "$repo_dir/sha256-simd/LICENSE.Intel"
   require_file "$repo_dir/md5-simd/LICENSE.Igneous"
-  echo "Layout verified: five release modules, one auxiliary module, Go $workspace_go and per-module license materials."
+  echo "Layout verified: five release modules, one auxiliary module, Go $expected_go and per-module license materials."
 }
 
 validate_module() {

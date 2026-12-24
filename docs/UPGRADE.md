@@ -4,11 +4,11 @@
 
 Record date: 2026-10-08. The initial upstream SHAs, original trees, 796 original commits, and `upstream` / `import` records in `UPSTREAMS.json` remain unchanged. These are independent maintenance changes after import.
 
-This is a historical record. Current toolchain requirements are in the root README and `go.work`.
+This is a historical record. Current toolchain requirements are in the root README and the module `go.mod` files.
 
 ## Toolchain and dependencies
 
-At this upgrade stage, the six runtime modules, two helper modules, and `go.work` all declared `go 1.27.1`, matching otterIO and OC. [Official Go download metadata](https://go.dev/dl/?mode=json) was checked at the time and identified it as the latest stable version. The old sio `toolchain go1.24.10` suggestion was removed.
+At this upgrade stage, the six runtime modules, two helper modules, and `go.work` all declared `go 1.27.1`, matching OpenStor and OpenStor CLI. [Official Go download metadata](https://go.dev/dl/?mode=json) was checked at the time and identified it as the latest stable version. The old sio `toolchain go1.24.10` suggestion was removed.
 
 Direct and explicitly declared indirect dependencies were upgraded to the latest versions available from the official Go module proxy at the time, then tidied per module. Main versions were:
 
@@ -24,7 +24,7 @@ The complete per-module version inventory is in `UPSTREAMS.json` under `maintena
 
 ## CI failures and fixes
 
-Both Linux amd64 jobs in the [original failing run](https://github.com/soulteary/otterio-kits/actions/runs/37703368849) failed in `TestNdjsonCountWhere2`. The test implicitly downloaded untracked `RC_2009-01.json.zst`; for a non-200 response, `err` was nil, and calling `err.Error()` panicked. Both jobs detected SIMDJSON CPU support, so the failure came from external corpus loading.
+Both Linux amd64 jobs in the [original failing run](https://github.com/openstor/openstor-kits/actions/runs/37703368849) failed in `TestNdjsonCountWhere2`. The test implicitly downloaded untracked `RC_2009-01.json.zst`; for a non-200 response, `err` was nil, and calling `err.Error()` panicked. Both jobs detected SIMDJSON CPU support, so the failure came from external corpus loading.
 
 The fixed test uses 12 inline NDJSON rows, retains both `countWhere` and `FindElement` query paths, and covers seven conditions: ordinary matches, case sensitivity, empty strings, no match, another field, and missing-field cases. Samples include non-string and nested fields. Leading/trailing blank lines are passed to the parser. The test needs no network and is not skipped under `-short`.
 
@@ -44,4 +44,4 @@ The official Go 1.27.1 darwin-amd64 toolchain was also used through Rosetta for 
 
 Go 1.27.1 with avo 0.6.0 generated assembly and stubs in a temporary directory without overwriting repository assembly. JsoniterApache_builds and BugerJsonParserLarge each ran one benchmark iteration, exercising upgraded parser dependencies and zstd decompression. These smoke tests support no performance conclusion.
 
-Remote Linux amd64 CI still needed to run after pushing this update to validate the actual AVX2 parser and new NDJSON cases. This stage changed SHA256 backend-selection conditions while retaining algorithms and assembly bodies. Product compatibility regressions for otterIO / OC remained scheduled according to the maintenance plan.
+Remote Linux amd64 CI still needed to run after pushing this update to validate the actual AVX2 parser and new NDJSON cases. This stage changed SHA256 backend-selection conditions while retaining algorithms and assembly bodies. Product compatibility regressions for OpenStor / OpenStor CLI remained scheduled according to the maintenance plan.
