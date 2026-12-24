@@ -266,6 +266,15 @@ class CIConfigTests(unittest.TestCase):
         self.workflow_with_step("- uses: example/unlisted@v1.2.3")
         self.assert_invalid("example/unlisted")
 
+    def test_soulteary_actions_are_rejected_even_when_listed_in_manifest(self):
+        for action in ("soulteary/" + "go-test-report-action", "soulteary/" + "goreportcard-action"):
+            with self.subTest(action=action):
+                sha = "2760569379a1c95a195c602872ba00cd61495d89"
+                self.manifest["actions"][action] = sha
+                self.write_manifest()
+                self.workflow_with_step(f"- uses: {action}@{sha}")
+                self.assert_invalid("soulteary")
+
     def test_fixed_but_inconsistent_action_version_is_rejected(self):
         self.workflow_with_step("- uses: actions/checkout@v7.0.0")
         self.assert_invalid("actions/checkout")

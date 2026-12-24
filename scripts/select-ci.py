@@ -13,29 +13,23 @@ import subprocess
 import sys
 
 
-RUNTIME = ("highwayhash", "sha256-simd", "simdjson-go", "sio", "crc64nvme", "md5-simd")
-AUXILIARY = ("md5-simd/_gen", "simdjson-go/benchmarks")
+RUNTIME = ("highwayhash", "sha256-simd", "sio", "crc64nvme", "md5-simd")
+AUXILIARY = ("md5-simd/_gen",)
 ALL_MODULES = RUNTIME + AUXILIARY
 # Directed dependencies: consumers must be checked when their input changes.
-DEPENDENTS = {"simdjson-go": ("simdjson-go/benchmarks",), "md5-simd/_gen": ("md5-simd",)}
+DEPENDENTS = {"md5-simd/_gen": ("md5-simd",)}
 AUXILIARY_ENTRIES = (
     {"module": "md5-simd/_gen", "entry": "generator"},
-    {"module": "simdjson-go/benchmarks", "entry": "benchmark smoke"},
 )
 EXTENDED_ENTRIES = (
     {"module": "sha256-simd", "entry": "all Go targets and upstream build tags",
      "mode": "architectures", "arch": "amd64"},
-    {"module": "simdjson-go", "entry": "Linux 386 short tests", "mode": "short", "arch": "386"},
     {"module": "crc64nvme", "entry": "Linux 386 short tests", "mode": "short", "arch": "386"},
 )
 FUZZ_ENTRIES = tuple(
-    {"module": module, "target": target}
-    for module, targets in (
-        ("sio", ("FuzzEncryptDecrypt", "FuzzDecryptMalformed", "FuzzDecryptBuffer",
-                 "FuzzReaderWriter", "FuzzPackageBoundaries")),
-        ("simdjson-go", ("FuzzParse", "FuzzCorrect", "FuzzSerialize")),
-    )
-    for target in targets
+    {"module": "sio", "target": target}
+    for target in ("FuzzEncryptDecrypt", "FuzzDecryptMalformed", "FuzzDecryptBuffer",
+                   "FuzzReaderWriter", "FuzzPackageBoundaries")
 )
 SHA = re.compile(r"[0-9a-f]{40}")
 

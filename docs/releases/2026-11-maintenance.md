@@ -1,3 +1,5 @@
+> **Status (historical record):** This document describes the legacy kits layout (module paths, module counts, and CI configuration at its dated stage) and is retained for provenance only; it is not a current OpenStor specification.
+
 # November 2026 module maintenance
 
 This maintenance change keeps Go 1.27.3, public APIs, algorithms, serialized JSON,

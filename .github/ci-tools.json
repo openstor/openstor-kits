@@ -8,8 +8,6 @@
     "github/codeql-action/analyze": "915412ff23e8b7659517e607487dbeae018f2934",
     "github/codeql-action/upload-sarif": "915412ff23e8b7659517e607487dbeae018f2934",
     "aquasecurity/trivy-action": "ed142fd0673e97e23eac54620cfb913e5ce36c25",
-    "soulteary/go-test-report-action": "2760569379a1c95a195c602872ba00cd61495d89",
-    "soulteary/goreportcard-action": "9744d0297ca0116cd4ef83e4ff6f3ba42a65a24d",
     "actions/download-artifact": "v8.0.2"
   },
   "go_tools": {

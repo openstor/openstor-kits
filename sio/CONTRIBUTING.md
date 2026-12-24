@@ -20,8 +20,8 @@ Be respectful and professional in all interactions. We're here to build great so
 1. Fork the repository on GitHub
 2. Clone your fork:
    ```bash
-   git clone https://github.com/YOUR_USERNAME/otterio-kits.git
-   cd otterio-kits/sio
+   git clone https://github.com/YOUR_USERNAME/openstor-kits.git
+   cd openstor-kits/sio
    ```
 3. Add the upstream repository:
    ```bash
@@ -250,7 +250,7 @@ tag or assume that GitHub Actions publishes the Release automatically.
 - **Questions**: Open a GitHub Discussion
 - **Bugs**: Open a GitHub Issue
 - **Security**: Follow [SECURITY.md](SECURITY.md) for private reporting
-- **Questions**: Use [otterio-kits issues](https://github.com/soulteary/otterio-kits/issues)
+- **Questions**: Use [openstor-kits issues](https://github.com/openstor/openstor-kits/issues)
 
 ## Recognition
 

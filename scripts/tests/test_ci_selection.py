@@ -122,13 +122,18 @@ class GitSelectionTests(unittest.TestCase):
         self.write("docs/maintenance/plan.md")
         self.assertEqual(self.push(self.commit()), set())
 
-    def test_auxiliary_has_longest_prefix_and_directed_dependency(self):
-        self.write("simdjson-go/benchmarks/fixture.go")
-        self.assertEqual(self.push(self.commit()), {"simdjson-go/benchmarks"})
-
-    def test_parent_parser_checks_local_consumer(self):
+    def test_removed_simdjson_module_is_absent_from_inventory_and_matrices(self):
+        self.assertEqual(selector.RUNTIME, ("highwayhash", "sha256-simd", "sio", "crc64nvme", "md5-simd"))
+        self.assertEqual(selector.AUXILIARY, ("md5-simd/_gen",))
+        self.assertEqual(len(selector.ALL_MODULES), 6)
+        self.assertNotIn("simdjson-go", selector.DEPENDENTS)
+        full = selector.matrices(set(selector.ALL_MODULES))
+        for entry in full["auxiliary"] + full["extended"] + full["fuzz"]:
+            self.assertIn(entry["module"], selector.ALL_MODULES)
+            self.assertNotIn("simdjson", entry["module"])
+        # A stray removed-module path is unclassified and triggers a full run.
         self.write("simdjson-go/fixture.go")
-        self.assertEqual(self.push(self.commit()), {"simdjson-go", "simdjson-go/benchmarks"})
+        self.assertEqual(self.push(self.commit()), set(selector.ALL_MODULES))
 
     def test_generator_checks_generated_runtime(self):
         self.write("md5-simd/_gen/fixture.go")
@@ -215,11 +220,13 @@ class GitSelectionTests(unittest.TestCase):
 
     def test_full_selection_preserves_all_existing_specialized_entries(self):
         output = selector.matrices(set(selector.ALL_MODULES))
-        self.assertEqual(len(output["quality"]), 8)
-        self.assertEqual(len(output["runtime"]), 6)
-        self.assertEqual(len(output["auxiliary"]), 2)
-        self.assertEqual(len(output["extended"]), 3)
-        self.assertEqual(len(output["fuzz"]), 8)
+        self.assertEqual(len(output["quality"]), 6)
+        self.assertEqual(output["runtime"], ["highwayhash", "sha256-simd", "sio", "crc64nvme", "md5-simd"])
+        self.assertEqual(output["auxiliary"], [{"module": "md5-simd/_gen", "entry": "generator"}])
+        self.assertEqual({entry["module"] for entry in output["extended"]}, {"sha256-simd", "crc64nvme"})
+        self.assertEqual(len(output["extended"]), 2)
+        self.assertEqual(len(output["fuzz"]), 5)
+        self.assertEqual({entry["module"] for entry in output["fuzz"]}, {"sio"})
         self.assertEqual(output["trivy"], ["sio"])
 
 

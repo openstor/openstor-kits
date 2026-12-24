@@ -1,19 +1,17 @@
 # CI module selection
 
-The repository retains eight root CI entry points and their existing checks. For PRs and mainline pushes, shared `.github/workflows/changes.yml` runs `scripts/select-ci.py` to create check jobs only for affected modules. The selector uses the Python standard library and adds no external Action.
+The repository has eight gated root CI entry points plus the reusable `.github/workflows/changes.yml` selector workflow. For PRs and mainline pushes, `changes.yml` runs `scripts/select-ci.py` to create check jobs only for affected modules. The selector uses the Python standard library and adds no external Action.
 
 ## Selection rules
 
-- Select six runtime modules independently: highwayhash, sha256-simd, simdjson-go, sio, crc64nvme, and md5-simd.
-- A `simdjson-go` change also selects `simdjson-go/benchmarks`, which uses its local parent through `replace ../`. A benchmarks-only change selects only that helper module.
-- A `md5-simd/_gen` change also selects the MD5 runtime module to cover consumers of generated code. A runtime-only MD5 change does not rerun the generator.
+- Select five runtime modules independently: `highwayhash`, `sha256-simd`, `sio`, `crc64nvme`, and `md5-simd`.
+- Select one auxiliary module independently: `md5-simd/_gen`, the MD5 assembly generator. It has its own `go.mod` and is outside `go.work`.
+- A `md5-simd/_gen` change also selects the `md5-simd` runtime module (via `DEPENDENTS`) to cover consumers of generated code. A runtime-only MD5 change does not rerun the generator.
 - Match helper modules by longest directory prefix first. Tests, assembly, dependencies, configuration, and documentation within a module all select that module.
-- Changes to root `.github/`, `scripts/`, `go.work`, `go.work.sum`, or `UPSTREAMS.json` select everything. Unclassified paths also conservatively select everything, including new modules, root LICENSE/NOTICE, and code under docs.
-- Changes limited to root Markdown files and Markdown under `docs/` skip module checks. Quality still runs repository policy, workflow validation, and original-history checks.
+- Changes to root `.github/`, `scripts/`, `go.work`, `go.work.sum`, or `UPSTREAMS.json` select everything (`ALL_MODULES`: 5 runtime + 1 auxiliary = 6 active `go.mod` modules). Unclassified paths also conservatively select everything, including stray paths from removed modules, new modules, root LICENSE/NOTICE, and code under `docs/`.
+- Changes limited to root Markdown files and Markdown under `docs/` (without code or unclassified files) skip module checks. Quality still runs repository policy, workflow validation, Python policy tests, and original-history checks.
 
-Quality, lint, and govulncheck cover selected runtime and helper modules. Three-platform tests, coverage, CodeQL, and benchmark reports cover selected runtime modules. Trivy runs only when SIO is selected. Generator and benchmark smoke tests use their own helper entry points. Extended checks select affected entries from SHA256's architecture matrix, simdjson Linux/386, and CRC Linux/386. Fuzzing selects existing SIO or simdjson targets. PR benchmarks remain single-iteration smoke tests; manual runs retain same-runner baseline comparisons.
-
-Module source changes now also trigger the relevant extended-platform and benchmark smoke checks. Previously, those PR entry points matched only workflow or shared-script changes.
+Quality, lint, and govulncheck cover selected runtime and auxiliary modules (up to 6 modules). Three-platform tests, coverage, CodeQL, and benchmark smoke/measurement jobs cover selected runtime modules (up to 5). Trivy runs only when `sio` is selected. The generator check runs through its auxiliary entry point. Extended checks select affected entries from SHA256's architecture matrix and CRC64's Linux 386 short tests. Fuzzing selects SIO's five fuzz targets. PR benchmarks remain single-iteration smoke tests; manual runs retain same-runner baseline comparisons.
 
 ## Comparison scope and scheduled checks
 
@@ -23,7 +21,7 @@ Missing comparison commits, all-zero SHAs for new branches, unavailable merge ba
 
 ## Use fixed gates as required checks
 
-Each entry point has a fixed aggregate job name: `Quality gate`, `Modules gate`, `Lint gate`, `Security gate`, `Coverage gate`, `Extended platforms gate`, `Fuzz gate`, and `Benchmarks gate`. Configure the gates you want to enforce as required checks in GitHub rulesets or branch protection. Avoid dynamic names such as `module / platform`, `Quality / module`, or `CodeQL / module` as required checks.
+Each gated entry point has a fixed aggregate job name: `Quality gate`, `Modules gate`, `Lint gate`, `Security gate`, `Coverage gate`, `Extended platforms gate`, `Fuzz gate`, and `Benchmarks gate`. Configure the gates you want to enforce as required checks in GitHub rulesets or branch protection. Avoid dynamic names such as `module / platform`, `Quality / module`, or `CodeQL / module` as required checks.
 
 Aggregate jobs always run and require successful selection. Checks for nonempty selections must actually succeed; only empty selections permit the corresponding checks to be skipped. Failures, cancellations, unexpected skips, and missing selection outputs fail the gate. Quality gate additionally requires repository policy success, so documentation changes remain subject to common policy checks.
 

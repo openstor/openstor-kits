@@ -16,12 +16,11 @@ import sys
 MODULES = (
     "highwayhash",
     "sha256-simd",
-    "simdjson-go",
     "sio",
     "crc64nvme",
     "md5-simd",
 )
-MODULE_PREFIX = "github.com/soulteary/otterio-kits/"
+MODULE_PREFIX = "github.com/openstor/openstor-kits/"
 OBJECT_ID = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
 
 
@@ -107,7 +106,7 @@ def validate_manifest(manifest):
             raise VerificationError(f"{name}.licenses must be a non-empty array")
         validated.append((entry, baseline, tree, import_commit))
     if seen_names != set(MODULES):
-        raise VerificationError("The manifest does not contain exactly the six published modules")
+        raise VerificationError("The manifest does not contain exactly the five published modules")
     return validated
 
 
@@ -131,8 +130,8 @@ def verify(repo):
     except (OSError, UnicodeError, json.JSONDecodeError) as error:
         raise VerificationError(f"Cannot read {manifest_path}: {error}") from error
     entries = validate_manifest(manifest)
-    # Nested benchmark/generator modules are retained upstream tooling, not
-    # additional first-level published modules.
+    # Nested generator modules are retained upstream tooling, not additional
+    # first-level published modules.
     actual_dirs = {path.parent.name for path in repo.glob("*/go.mod")}
     if actual_dirs != set(MODULES) or (repo / "go.mod").exists():
         raise VerificationError(f"Published go.mod inventory mismatch: {sorted(actual_dirs)}")
@@ -183,6 +182,37 @@ def verify(repo):
             errors.append(str(error))
             print(f"[FAIL] {name}: history verification incomplete")
         failures.extend(f"{name}: {error}" for error in errors)
+    # Removed modules have no working-tree directory, but their recorded import
+    # commits and trees remain part of retained Git provenance.
+    removed = manifest.get("removed_modules", [])
+    if not isinstance(removed, list):
+        raise VerificationError("UPSTREAMS.json removed_modules must be an array")
+    seen_removed_names = set()
+    for entry in removed:
+        name = entry.get("name", "<unnamed>") if isinstance(entry, dict) else "<invalid>"
+        errors = []
+        try:
+            if name in seen_removed_names or name in MODULES:
+                errors.append("removed module duplicates a retained or removed module name")
+            seen_removed_names.add(name)
+            baseline = entry["upstream"]["commit"]
+            tree = entry["upstream"]["tree"]
+            imported = entry["import"]["commit"]
+            directory = entry["directory"]
+            for revision, label in ((baseline, "baseline"), (imported, "import")):
+                resolved = git(repo, "rev-parse", "--verify", f"{revision}^{{commit}}")
+                if resolved != revision:
+                    errors.append(f"{label} object does not identify the recorded commit")
+                if git(repo, "merge-base", "--is-ancestor", revision, "HEAD", allow_missing=True) is None:
+                    errors.append(f"{label} commit is not an ancestor of HEAD")
+            baseline_tree = git(repo, "rev-parse", "--verify", f"{baseline}^{{tree}}")
+            import_tree = git(repo, "rev-parse", "--verify", f"{imported}:{directory}")
+            if baseline_tree != tree or import_tree != tree:
+                errors.append(f"historical trees differ from recorded tree {tree}")
+        except (KeyError, TypeError, VerificationError, OSError) as error:
+            errors.append(str(error))
+        failures.extend(f"{name}: {error}" for error in errors)
+        print(f"[{'FAIL' if errors else 'OK'}] {name}: removed module Git history and import tree retained")
     for warning in warnings:
         print(f"[WARN] {warning}")
     print(f"Original history count sum: {total_count}; unique retained upstream commits: {len(all_commits)}")
@@ -191,7 +221,7 @@ def verify(repo):
             print(f"[ERROR] {failure}", file=sys.stderr)
         print("Verification failed; the totals above may be partial.", file=sys.stderr)
         return 1
-    print("All six upstream histories and original import trees verified.")
+    print("All retained upstream histories and original import trees verified.")
     return 0
 
 

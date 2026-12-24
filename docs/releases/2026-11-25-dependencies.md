@@ -1,3 +1,5 @@
+> **Status (historical record):** This document describes the legacy kits layout (module paths, module counts, and CI configuration at its dated stage) and is retained for provenance only; it is not a current OpenStor specification.
+
 # November 25, 2026 dependency maintenance
 
 This update raises the minimum Go version from 1.27.3 to 1.27.4 in the six runtime

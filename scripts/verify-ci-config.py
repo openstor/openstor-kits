@@ -74,6 +74,8 @@ def verify(repo):
                 continue
             action, ref = value.rsplit("@", 1)
             seen.add(action)
+            if action.split("/", 1)[0] == "soulteary":
+                errors.append(f"{location}: soulteary action is not allowed: {value}")
             if action not in expected:
                 errors.append(f"{location}: {action} is missing from .github/ci-tools.json")
             elif ref != expected[action]:

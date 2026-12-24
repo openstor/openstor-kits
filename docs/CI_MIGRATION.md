@@ -1,3 +1,5 @@
+> **Status (historical record):** This document describes the legacy kits layout (module paths, module counts, and CI configuration at its dated stage) and is retained for provenance only; it is not a current OpenStor specification.
+
 # CI migration and original check mapping
 
 Executable workflows are retained only in the root `.github/workflows`. The eight removed module workflows remain readable at the original import commits recorded in `UPSTREAMS.json`; upstream history has not been rewritten or trimmed.

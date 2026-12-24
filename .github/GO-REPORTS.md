@@ -1,5 +1,7 @@
-Reports cover the six go.work release modules independently: highwayhash, sha256-simd, simdjson-go, sio, crc64nvme, md5-simd. Auxiliary md5-simd/_gen and simdjson-go/benchmarks remain covered by the existing tooling checks, not library coverage.
+# Module verification reports
 
-Each module is tested with GOWORK=off, race, atomic coverage and -count=1. simdjson-go requires actual AVX2/CLMUL CPU support and retains its full corpus plus a 20-minute package timeout. Existing native cross-platform, noasm, architecture, fuzz, benchmark and security gates remain enabled. No new coverage/score floor is introduced.
+Coverage and race verification cover the five public Go modules in `go.work` independently: `highwayhash`, `sha256-simd`, `sio`, `crc64nvme`, and `md5-simd`. The auxiliary generator module `md5-simd/_gen` is verified by quality, vulnerability, module metadata, and generator tooling checks rather than library coverage.
 
-README shows each module's actual coverage and score badge, without inventing a combined cross-module grade. PR/ordinary coverage jobs only upload evidence. Tag/release/manual publishers collect all six successful module artifacts and only update 30 report files when the tested SHA is still default-branch HEAD. Failed or cancelled modules cannot write reports.
+Each module runs `GOWORK=off` tests with `-race`, `-covermode=atomic`, and `-count=1` through `scripts/check-reports.sh coverage`, which enforces repository-local per-module statement coverage thresholds via `scripts/check-coverage.py` and writes `coverage.out`, `coverage.txt`, `coverage-summary.json`, and `coverage-report.md`.
+
+Workflows upload these files as short-lived CI artifacts and use `contents: read`; they do not commit generated badges or reports to the repository. See [docs/CI_REPORTS.md](../docs/CI_REPORTS.md) for full details.

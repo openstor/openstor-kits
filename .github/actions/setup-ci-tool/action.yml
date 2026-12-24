@@ -21,7 +21,7 @@ runs:
     - name: Restore the exact tool binary
       uses: actions/cache@v6.1.0
       with:
-        path: ${{ runner.temp }}/otterio-ci-bin/${{ inputs.tool }}
+        path: ${{ runner.temp }}/openstor-ci-bin/${{ inputs.tool }}
         # No restore prefix: different versions, compilers and targets are not interchangeable.
         # Each tool has its own key, so another scanner cannot save a partial tool cache.
         key: ci-tool-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.identity.outputs.image }}-${{ inputs.tool }}-${{ steps.identity.outputs.version }}-${{ steps.identity.outputs.go }}-cgo${{ steps.identity.outputs.cgo }}-${{ steps.identity.outputs.target }}-${{ hashFiles('.github/ci-tools.json', 'scripts/install-ci-tool.sh', 'scripts/check-ci-tool-cache.py') }}
@@ -29,7 +29,7 @@ runs:
       shell: bash
       env:
         CI_TOOL: ${{ inputs.tool }}
-        GOBIN: ${{ runner.temp }}/otterio-ci-bin
+        GOBIN: ${{ runner.temp }}/openstor-ci-bin
       run: |
         bash scripts/install-ci-tool.sh "$CI_TOOL"
         echo "$GOBIN" >> "$GITHUB_PATH"

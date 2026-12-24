@@ -1,4 +1,4 @@
-> **OtterIO maintenance note (2026-10-08):** This module is independently maintained as `github.com/soulteary/otterio-kits/sha256-simd`, based on MinIO `sha256-simd` `v1.0.1`. Module paths and install examples below have been updated. Other upstream documentation, attribution, benchmark figures and source links are retained for reference. Published versions are tracked by directory-prefixed module tags. See the [repository maintenance guide](../docs/MAINTENANCE.md).
+> **OpenStor maintenance note:** This module is independently maintained by OpenStor as `github.com/openstor/openstor-kits/sha256-simd`, derived from `soulteary/otterio-kits` and based on MinIO `sha256-simd` `v1.0.1`. Module paths and install examples below use the OpenStor path. Other upstream documentation, attribution, benchmark figures and source links are retained for reference. OpenStor release tags use the `<directory>/vX.Y.Z` form under `https://github.com/openstor/openstor-kits/tags`; legacy OtterIO tags belong to the prior repository. See the [repository maintenance guide](../docs/MAINTENANCE.md).
 
 # sha256-simd
 
@@ -44,10 +44,10 @@ Transposing the input messages means that in order to take full advantage of the
 
 Whereas the original Intel C implementation requires some sort of explicit scheduling of messages to be processed in parallel, for Golang it makes sense to take advantage of channels in order to group messages together and use channels as well for sending back the results (thereby effectively decoupling the calculations). We have implemented a fairly simple scheduling mechanism that seems to work well in practice.
 
-Due to this different way of scheduling, we decided to use an explicit method to instantiate the AVX512 version. Essentially one or more AVX512 processing servers ([`Avx512Server`](https://github.com/soulteary/otterio-kits/blob/main/sha256-simd/sha256blockAvx512_amd64.go#L294)) have to be created whereby each server can hash over 3 GB/s on a single core. An `hash.Hash` object ([`Avx512Digest`](https://github.com/soulteary/otterio-kits/blob/main/sha256-simd/sha256blockAvx512_amd64.go#L45)) is then instantiated using one of these servers and used in the regular fashion:
+Due to this different way of scheduling, we decided to use an explicit method to instantiate the AVX512 version. Essentially one or more AVX512 processing servers ([`Avx512Server`](https://github.com/openstor/openstor-kits/blob/main/sha256-simd/sha256blockAvx512_amd64.go#L294)) have to be created whereby each server can hash over 3 GB/s on a single core. An `hash.Hash` object ([`Avx512Digest`](https://github.com/openstor/openstor-kits/blob/main/sha256-simd/sha256blockAvx512_amd64.go#L45)) is then instantiated using one of these servers and used in the regular fashion:
 
 ```go
-import "github.com/soulteary/otterio-kits/sha256-simd"
+import "github.com/openstor/openstor-kits/sha256-simd"
 
 func main() {
 	server := sha256.NewAvx512Server()
@@ -66,11 +66,11 @@ More detailed information can be found in this [blog](https://blog.minio.io/acce
 
 ## Drop-In Replacement
 
-The following code snippet shows how you can use `github.com/soulteary/otterio-kits/sha256-simd`.
+The following code snippet shows how you can use `github.com/openstor/openstor-kits/sha256-simd`.
 This will automatically select the fastest method for the architecture on which it will be executed.
 
 ```go
-import "github.com/soulteary/otterio-kits/sha256-simd"
+import "github.com/openstor/openstor-kits/sha256-simd"
 
 func main() {
         ...

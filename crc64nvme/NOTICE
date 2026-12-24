@@ -9,3 +9,5 @@ See LICENSE for the Apache License, Version 2.0 terms.
 
 This notice identifies original software sources and their applicable
 license files. It does not replace those license terms or source notices.
+
+OpenStor modifications: independently maintained under https://github.com/openstor/openstor-kits, derived from soulteary/otterio-kits at commit 20872dc2aeff94f0edea166fa1c6018da9c923d3. Prior notices and licenses remain unchanged.

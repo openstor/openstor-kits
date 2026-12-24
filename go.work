@@ -5,6 +5,5 @@ use (
 	./highwayhash
 	./md5-simd
 	./sha256-simd
-	./simdjson-go
 	./sio
 )

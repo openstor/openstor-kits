@@ -30,8 +30,9 @@
 // Decrypt 'myfile.txt.enc' and print content: ncrypt -d ~/myfile.txt
 // Encrypt file 'myfile.txt' using unix pipes: cat ~/myfile.txt | ncrypt > ~/myfile.txt.enc
 // Modified by otterio-kits maintainers on 2026-10-08: updated module paths.
+// Updated by OpenStor maintainers on 2026-12-24: updated module path to github.com/openstor/openstor-kits.
 
-package main // import "github.com/soulteary/otterio-kits/sio/cmd/ncrypt"
+package main // import "github.com/openstor/openstor-kits/sio/cmd/ncrypt"
 
 import (
 	"crypto/rand"
@@ -44,7 +45,7 @@ import (
 	"sort"
 	"syscall"
 
-	"github.com/soulteary/otterio-kits/sio"
+	"github.com/openstor/openstor-kits/sio"
 	"golang.org/x/crypto/scrypt"
 	"golang.org/x/term"
 )

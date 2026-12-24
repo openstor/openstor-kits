@@ -1,109 +1,61 @@
 # Module security and lint checks
 
-The root `Security` and `Lint` workflows replace the imported security/lint
-entries without assuming a single root Go module. Every matrix entry identifies
-one module in its check name, uses `GOWORK=off`, and reads Go from `go.work`.
-Both workflows run on PRs, main pushes, and manual dispatch. Security also retains
-a weekly schedule from the original CodeQL workflows.
+The root `Security` and `Lint` workflows use `GOWORK=off` for every matrix entry, read Go from `go.work` (Go 1.27.5), and name each job by module. Both workflows run on PRs, main pushes, and manual dispatch. Security also retains a weekly schedule.
 
 ## Tool versions
 
-`.github/ci-tools.json` is the common version manifest. The installer reads fixed
-Go tool versions from it; `scripts/ci-tool-version.py` supplies the Trivy CLI
-version. Workflow validation enforces the same action reference everywhere.
+`.github/ci-tools.json` is the common version manifest. The installer reads fixed Go tool versions from it; `scripts/ci-tool-version.py` supplies the Trivy CLI version. `scripts/verify-ci-config.py` enforces consistent action references across workflows and composite actions.
 
-Initial versions are govulncheck `v1.8.0`, golangci-lint `v2.14.0`, CodeQL Action
-`v4.38.2`, Trivy CLI `v0.75.0`, and Trivy Action `v0.36.0` pinned to its full SHA.
-CodeQL uses the action release's linked bundle so all module jobs use the same
-extractor and query packs. When updating CodeQL, change all init/analyze/SARIF
-references and the manifest together, and verify its Go version support.
+Current pinned versions come from `.github/ci-tools.json` (currently govulncheck `v1.10.0`, golangci-lint `v2.15.0`, CodeQL Action `v4.39.5` pinned to `915412ff23e8b7659517e607487dbeae018f2934`, Trivy CLI `v0.76.2`, and Trivy Action `v0.36.0` pinned to its full SHA). CodeQL uses the action release's linked tool bundle so all module jobs use the same extractor and query packs. When updating CodeQL, change all init/analyze/upload-sarif references and the manifest together, and verify its Go version support.
+
+Allowed external actions keep their existing pins recorded in `.github/ci-tools.json` (`actions/*` tags as currently pinned, full commit SHAs for `actions/setup-go`, CodeQL, and Trivy Action). `soulteary` Actions (including `soulteary/*-action` report generators) are explicitly rejected by `verify-ci-config.py` even if added to the manifest.
 
 Primary references:
 
-- [govulncheck command and exit-code documentation](https://github.com/golang/vuln/blob/v1.8.0/cmd/govulncheck/doc.go)
-- [golangci-lint v2.14.0 release](https://github.com/golangci/golangci-lint/releases/tag/v2.14.0)
+- [govulncheck command and exit-code documentation](https://github.com/golang/vuln/blob/v1.10.0/cmd/govulncheck/doc.go)
+- [golangci-lint v2.15.0 release](https://github.com/golangci/golangci-lint/releases/tag/v2.15.0)
 - [CodeQL manual builds](https://docs.github.com/en/code-security/how-tos/find-and-fix-code-vulnerabilities/manage-your-configuration/codeql-for-compiled-languages)
-- [CodeQL init source-root input](https://github.com/github/codeql-action/blob/v4.38.2/init/action.yml)
-- [Trivy Action v0.36.0](https://github.com/aquasecurity/trivy-action/tree/a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8)
+- [CodeQL init action at pinned SHA](https://github.com/github/codeql-action/tree/915412ff23e8b7659517e607487dbeae018f2934/init)
+- [Trivy Action v0.36.0 at pinned SHA](https://github.com/aquasecurity/trivy-action/tree/ed142fd0673e97e23eac54620cfb913e5ce36c25)
 
 ## govulncheck
 
-The eight Go modules, including `md5-simd/_gen` and `simdjson-go/benchmarks`, run
-`govulncheck -test ./...` separately on Linux/amd64. This preserves the original
-simdjson-go vulnerability scan and extends it to every module and test dependency.
-Text output intentionally gates reachable vulnerabilities: govulncheck's JSON
-and SARIF output modes return zero even when they contain findings. Module-only
-findings that are unreachable remain visible in the console report.
+All six active Go modules — the five public modules plus `md5-simd/_gen` — run `govulncheck -test ./...` separately on Linux/amd64. This covers every active module and its test dependencies. Text output intentionally gates reachable vulnerabilities: govulncheck's JSON and SARIF output modes return zero even when they contain findings. Module-only findings that are unreachable remain visible in the console report.
 
-The tool is pinned; the official vulnerability database updates continuously.
-These scans cover the selected Linux/amd64 Go build. They do not establish the
-absence of vulnerabilities in native assembly or inactive build-tag paths.
+The tool is pinned; the official vulnerability database updates continuously. These scans cover the selected Linux/amd64 Go build. They do not establish the absence of vulnerabilities in native assembly or inactive build-tag paths.
 
 Local reproduction:
 
 ```sh
-GOBIN=/tmp/otterio-ci-bin bash scripts/install-ci-tool.sh govulncheck
-PATH=/tmp/otterio-ci-bin:$PATH bash scripts/check-security.sh sio
+GOBIN=/tmp/openstor-ci-bin bash scripts/install-ci-tool.sh govulncheck
+PATH=/tmp/openstor-ci-bin:$PATH bash scripts/check-security.sh sio
 ```
 
 ## CodeQL
 
-The two imported CodeQL entries are consolidated into six runtime-module jobs.
-`source-root` identifies the selected module, `build-mode: manual` avoids
-standalone-repository autobuild assumptions, and `go build -a ./...` extracts the
-selected module with its own dependency metadata. Code scanning categories include
-both language and module, so one module's SARIF does not overwrite another's.
+CodeQL runs as five runtime-module jobs (`source-root` per selected public module). `build-mode: manual` avoids standalone-repository autobuild assumptions, and `go build -a ./...` extracts the selected module with its own dependency metadata. Code scanning categories include both language and module, so one module's SARIF does not overwrite another's. The auxiliary generator module `md5-simd/_gen` is covered by govulncheck, lint, vet, and tests rather than a separate CodeQL database.
 
-Only the CodeQL and SARIF upload jobs receive `security-events: write`; checkouts
-do not persist credentials. The database build and upload need verification in
-GitHub Actions because the action's extractor and GitHub code-scanning service
-are not exercised by a local Go build.
+Only the CodeQL and SARIF upload jobs receive `security-events: write`; repository `contents` remain `read` and checkouts do not persist credentials. The database build and upload require GitHub Actions because the action's extractor and GitHub code-scanning service are not exercised by a local Go build.
 
-## SIO Trivy compatibility
+## SIO Trivy scan
 
-The original SIO filesystem vulnerability/secret scan and SARIF upload are retained.
-The scan root is `sio`, rather than the monorepo root. The Trivy action and its CLI
-both have fixed versions; the action's setup-trivy and cache dependencies are
-also pinned to commit SHAs. Findings retain upstream's report-only policy;
-scanner failures still fail the job. Reachable Go findings are gated by
-`govulncheck` independently.
+The SIO filesystem vulnerability/secret scan and SARIF upload run when `sio` is selected. The scan root is `sio`, rather than the monorepo root. The Trivy action and its CLI both have fixed versions, and the action is pinned to a full commit SHA. Findings retain upstream's report-only policy (`exit-code: '0'` for findings); scanner failures still fail the job. Reachable Go findings are gated by `govulncheck` independently.
 
-## Lint policy migration
+## Lint policy
 
-All eight Go modules use one pinned golangci-lint v2 version:
+All six active Go modules use one pinned golangci-lint v2 version via `scripts/check-lint.sh`:
 
-- `highwayhash/.golangci.yml` retains misspell, govet, revive, ineffassign,
-  unparam, and unused. The former gosimple checks map to staticcheck's `S*` rules;
-  goimports moves to the v2 formatter and runs with `--diff`. Type checking is
-  intrinsic to golangci-lint v2. Existing comment/error-string exceptions remain.
-- `sio/.golangci.yml` retains its twelve enabled linters and exclusions.
-  `gomodguard` migrates to its replacement `gomodguard_v2`.
-- Modules without an imported lint configuration use the root vet baseline.
-  Additional unused or style gates need their own module policy and cleanup,
-  particularly for assembly references and retained upstream helpers.
+- `highwayhash/.golangci.yml` retains misspell, govet, revive, ineffassign, unparam, and unused. Goimports formatting is checked with `golangci-lint fmt --diff`.
+- `sio/.golangci.yml` retains its enabled linters and exclusions (with `gomodguard_v2`).
+- Modules without an imported lint configuration (`sha256-simd`, `crc64nvme`, `md5-simd`, `md5-simd/_gen`) use the root `.golangci.yml` `govet` baseline. Assembly symbol references and retained upstream helper functions make `unused` a separate policy decision; do not enable it blindly without cleanup.
 
-The SIO package documentation is reattached to the package declaration: the
-import-time modification notice had separated it with a blank line. This fixes
-the staticcheck package-comment finding without suppressing the rule.
+The SIO package documentation is attached directly to the package declaration so staticcheck package-comment checks pass without suppressions.
 
 ```sh
-GOBIN=/tmp/otterio-ci-bin bash scripts/install-ci-tool.sh golangci-lint
-PATH=/tmp/otterio-ci-bin:$PATH bash scripts/check-lint.sh highwayhash
+GOBIN=/tmp/openstor-ci-bin bash scripts/install-ci-tool.sh golangci-lint
+PATH=/tmp/openstor-ci-bin:$PATH bash scripts/check-lint.sh highwayhash
 ```
 
-## Initial local verification (2026-10-08)
+## Verification boundaries
 
-- govulncheck `v1.8.0` scanned all eight modules with Linux/amd64 build settings,
-  including tests: no reachable vulnerabilities.
-- Trivy `v0.75.0` successfully scanned SIO and produced a valid SARIF report.
-  It reported [GO-2026-5932](https://pkg.go.dev/vuln/GO-2026-5932) for
-  `golang.org/x/crypto`: that advisory concerns the unmaintained OpenPGP packages.
-  SIO does not import those packages; govulncheck also reports zero vulnerable
-  imported packages. The module-level result is retained in SARIF rather than
-  hidden by an ignore entry.
-- The migrated Highwayhash/SIO lint policies pass on Linux/amd64 build settings,
-  including Highwayhash's goimports formatter check. The common vet baseline
-  uses the append/testinggoroutine fixes in the preceding quality PR and the
-  three equivalent ioutil.ReadFile-to-os.ReadFile updates in this PR.
-- actionlint and shell syntax checks pass for the new entries. SIO tests pass.
-  The CodeQL extraction/upload still requires GitHub Actions validation.
+Local script and unit-test runs verify policy logic, workflow YAML consistency, and command wiring. govulncheck database queries, Trivy scanning, golangci-lint execution, CodeQL extraction/upload, and multi-platform GitHub-hosted runs are verified only when those tools or workflows are actually executed; report unexecuted checks as not verified.

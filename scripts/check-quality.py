@@ -10,8 +10,8 @@ from pathlib import Path
 import subprocess
 import sys
 
-MODULES = ("highwayhash", "sha256-simd", "simdjson-go", "sio", "crc64nvme", "md5-simd",
-           "md5-simd/_gen", "simdjson-go/benchmarks")
+MODULES = ("highwayhash", "sha256-simd", "sio", "crc64nvme", "md5-simd",
+           "md5-simd/_gen")
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("mode", choices=("format", "vet", "tidy"))
 parser.add_argument("module", choices=MODULES)

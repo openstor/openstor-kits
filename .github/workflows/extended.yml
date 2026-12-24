@@ -50,7 +50,6 @@ jobs:
           MODULE: ${{ matrix.module }}
           MODE: ${{ matrix.mode }}
           EXPECTED_ARCH: ${{ matrix.arch }}
-          REQUIRE_SIMDJSON_CPU: '0'
         run: |
           go version
           test "$(go env GOHOSTARCH)" = "$EXPECTED_ARCH"

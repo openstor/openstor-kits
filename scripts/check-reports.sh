@@ -5,7 +5,7 @@
 set -euo pipefail
 
 usage() {
-  echo "Usage: $0 coverage|benchmark MODULE OUTPUT_DIR [REPO_DIR]" >&2
+  echo "Usage: $0 environment|coverage|benchmark MODULE OUTPUT_DIR [REPO_DIR]" >&2
   echo "       $0 fuzz MODULE FUZZ_TARGET OUTPUT_DIR [REPO_DIR]" >&2
   exit 2
 }
@@ -26,9 +26,10 @@ repo_dir=${1:-$(cd "$(dirname "$0")/.." && pwd)}
 [[ $# -le 1 ]] || usage
 case "$mode" in environment|coverage|fuzz|benchmark) ;; *) usage ;; esac
 case "$module" in
-  highwayhash|sha256-simd|simdjson-go|sio|crc64nvme|md5-simd) ;;
+  highwayhash|sha256-simd|sio|crc64nvme|md5-simd) ;;
   *) echo "Unknown report module: $module" >&2; exit 2 ;;
 esac
+script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 mkdir -p "$output_dir"
 output_dir=$(cd "$output_dir" && pwd)
 repo_dir=$(cd "$repo_dir" && pwd)
@@ -47,30 +48,8 @@ export CGO_ENABLED=1
   if command -v lscpu >/dev/null 2>&1; then lscpu; fi
 } > "$output_dir/environment.txt"
 
-# Parser fuzzing and benchmarks otherwise skip successfully on unsupported CPUs.
-# Require a real parser before reporting coverage, fuzzing, or parser performance.
-if [[ "$module" == simdjson-go ]]; then
-  cat > "$output_dir/cpu-probe.go" <<'GO'
-package main
-
-import (
-    "fmt"
-    "os"
-    simdjson "github.com/soulteary/otterio-kits/simdjson-go"
-)
-
-func main() {
-    supported := simdjson.SupportedCPU()
-    fmt.Printf("simdjson AVX2/CLMUL parser support: %t\n", supported)
-    if !supported {
-        fmt.Fprintln(os.Stderr, "this report requires a supported native parser CPU")
-        os.Exit(1)
-    }
-}
-GO
-  go run "$output_dir/cpu-probe.go" 2>&1 | tee -a "$output_dir/environment.txt"
-fi
-
+# Benchmarks otherwise fall back to scalar code on unsupported CPUs. Require
+# AVX2 before reporting MD5 benchmark numbers for the SIMD implementation.
 if [[ "$module" == md5-simd && "$mode" == benchmark ]]; then
   cat > "$output_dir/cpu-probe.go" <<'GO'
 package main
@@ -98,27 +77,26 @@ if [[ "$mode" == environment ]]; then exit 0; fi
 
 case "$mode" in
   coverage)
-    # Preserve sio's upstream Linux race + atomic coverage job and give every
-    # runtime module a separate profile. Do not merge incompatible module paths.
-    # The parser replays its complete fuzz corpus here. A successful hosted run
-    # took 9m49s; leave room for runner variation without sampling the corpus.
+    # Each runtime module keeps its own race + atomic profile and is checked
+    # against its repository-local statement coverage floor. Never merge
+    # profiles from incompatible module paths.
     coverage_timeout=10m
-    if [[ "$module" == simdjson-go ]]; then coverage_timeout=20m; fi
     printf 'test-timeout: %s\n' "$coverage_timeout" >> "$output_dir/environment.txt"
     go test -v -race -count=1 -timeout="$coverage_timeout" -covermode=atomic \
       -coverprofile="$output_dir/coverage.out" ./... 2>&1 | tee "$output_dir/tests.txt"
     go tool cover -func="$output_dir/coverage.out" | tee "$output_dir/coverage.txt"
+    python3 "$script_dir/check-coverage.py" "$module" "$output_dir/coverage.out"
     if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
       {
-        printf '### %s coverage\n\n```text\n' "$module"
+        printf '### %s coverage\n\n' "$module"
         tail -n 1 "$output_dir/coverage.txt"
-        printf '```\n'
+        printf '\n'
       } >> "$GITHUB_STEP_SUMMARY"
     fi
     ;;
   fuzz)
     case "$module/$target" in
-      sio/FuzzEncryptDecrypt|sio/FuzzDecryptMalformed|sio/FuzzDecryptBuffer|sio/FuzzReaderWriter|sio/FuzzPackageBoundaries|simdjson-go/FuzzParse|simdjson-go/FuzzCorrect|simdjson-go/FuzzSerialize) ;;
+      sio/FuzzEncryptDecrypt|sio/FuzzDecryptMalformed|sio/FuzzDecryptBuffer|sio/FuzzReaderWriter|sio/FuzzPackageBoundaries) ;;
       *) echo "Unknown fuzz target: $module/$target" >&2; exit 2 ;;
     esac
     # An obsolete selector must fail instead of yielding a successful empty run.
@@ -152,7 +130,6 @@ case "$mode" in
     case "$module" in
       highwayhash) selector='^Benchmark(Sum64_1K|Sum256_1K|Sum256_1M)$' ;;
       sha256-simd) selector='^BenchmarkHash$/.*/^(1K|1M)$' ;;
-      simdjson-go) selector='^BenchmarkParse(Small|Medium)$' ;;
       sio) selector='^Benchmark(EncryptReader|DecryptReader|EncryptWriter|DecryptWriter)_(64KB|1MB)$' ;;
       crc64nvme) selector='^BenchmarkCrc64$/^(1024|1048576)-(asm512|asm|go|stdlib)$' ;;
       md5-simd) selector='^Benchmark(Avx2|CryptoMd5)$/^(32KB|1MB)$' ;;

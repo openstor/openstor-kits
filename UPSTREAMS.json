@@ -3,11 +3,19 @@
   "imported_on": "2026-10-08",
   "history_method": "git subtree add without --squash; complete ancestry of each pinned tag",
   "pre_import_commit": "0855462506b24f78b77837ca004ee5043696bfc3",
+  "current_maintenance": {
+    "repository": "https://github.com/openstor/openstor-kits",
+    "module_prefix": "github.com/openstor/openstor-kits",
+    "derived_from": "https://github.com/soulteary/otterio-kits",
+    "derived_commit": "20872dc2aeff94f0edea166fa1c6018da9c923d3",
+    "go_version": "1.27.5",
+    "note": "Current OpenStor maintenance identity. Upstream baseline URLs, import records, and historical maintenance_updates remain unchanged attribution."
+  },
   "modules": [
     {
       "name": "highwayhash",
       "directory": "highwayhash",
-      "module": "github.com/soulteary/otterio-kits/highwayhash",
+      "module": "github.com/openstor/openstor-kits/highwayhash",
       "upstream": {
         "repository": "https://github.com/minio/highwayhash.git",
         "default_branch": "master",
@@ -37,7 +45,7 @@
     {
       "name": "sha256-simd",
       "directory": "sha256-simd",
-      "module": "github.com/soulteary/otterio-kits/sha256-simd",
+      "module": "github.com/openstor/openstor-kits/sha256-simd",
       "upstream": {
         "repository": "https://github.com/minio/sha256-simd.git",
         "default_branch": "master",
@@ -73,51 +81,9 @@
       ]
     },
     {
-      "name": "simdjson-go",
-      "directory": "simdjson-go",
-      "module": "github.com/soulteary/otterio-kits/simdjson-go",
-      "upstream": {
-        "repository": "https://github.com/minio/simdjson-go.git",
-        "default_branch": "master",
-        "tag": "v0.4.5",
-        "commit": "d82c779820b28b701fc258ee32f5df4ffc368f2d",
-        "tree": "c36f1a1d4369c0a10930a452aaa618cb90e52ed5",
-        "history_ref": "refs/tags/upstream/simdjson-go/v0.4.5",
-        "commit_count": 451
-      },
-      "import": {
-        "commit": "c55169ea6c677816e320faeaa435c6a9b795eeef"
-      },
-      "licenses": [
-        "LICENSE",
-        "LICENSE.Golang"
-      ],
-      "local_changes": {
-        "scope": "Module identity, self-imports, install examples and license/maintenance notices; benchmark-only metadata aligned with parent module requirements. Runtime module dependencies and algorithms unchanged.",
-        "modified_upstream_files": [
-          "simdjson-go/go.mod",
-          "simdjson-go/examples/simdjson_example.go",
-          "simdjson-go/benchmarks/go.mod",
-          "simdjson-go/benchmarks/benchmarks_test.go",
-          "simdjson-go/examples/openrtb/openrtb_request.go",
-          "simdjson-go/README.md",
-          "simdjson-go/benchmarks/go.sum"
-        ],
-        "auxiliary_dependency_alignment": {
-          "compress": "v1.14.2 -> v1.15.15",
-          "cpuid/v2": "v2.0.9 -> v2.2.3",
-          "x/sys": "v0.0.0-20220704084225-05e143d24a9e (indirect)",
-          "reason": "go mod tidy -go=1.17 for the local parent replacement; versions already selected by the parent module"
-        },
-        "recorded_at_commit": "31f7ef570b3afcc750e85dcf0211885f89dfb4c8"
-      },
-      "upstream_patches": [],
-      "updates": []
-    },
-    {
       "name": "sio",
       "directory": "sio",
-      "module": "github.com/soulteary/otterio-kits/sio",
+      "module": "github.com/openstor/openstor-kits/sio",
       "upstream": {
         "repository": "https://github.com/minio/sio.git",
         "default_branch": "master",
@@ -149,7 +115,7 @@
     {
       "name": "crc64nvme",
       "directory": "crc64nvme",
-      "module": "github.com/soulteary/otterio-kits/crc64nvme",
+      "module": "github.com/openstor/openstor-kits/crc64nvme",
       "upstream": {
         "repository": "https://github.com/minio/crc64nvme.git",
         "default_branch": "main",
@@ -179,7 +145,7 @@
     {
       "name": "md5-simd",
       "directory": "md5-simd",
-      "module": "github.com/soulteary/otterio-kits/md5-simd",
+      "module": "github.com/openstor/openstor-kits/md5-simd",
       "upstream": {
         "repository": "https://github.com/minio/md5-simd.git",
         "default_branch": "master",
@@ -249,10 +215,6 @@
     {
       "directory": "md5-simd/_gen",
       "purpose": "Upstream assembly generator, not an independently released runtime module."
-    },
-    {
-      "directory": "simdjson-go/benchmarks",
-      "purpose": "Upstream comparison benchmarks; local replace points to its parent module."
     }
   ],
   "maintenance_updates": [
@@ -444,6 +406,69 @@
           "Native AVX2/AVX512 hardware validation and performance comparisons remain required"
         ]
       }
+    },
+    {
+      "date": "2026-12-24",
+      "kind": "openstor-greenfield-module-reduction",
+      "go_version": "1.27.5",
+      "description": "Re-home the five retained modules to github.com/openstor/openstor-kits, retain md5-simd/_gen as the sole auxiliary module without local replace directives, remove simdjson-go and simdjson-go/benchmarks from active source (preserving simdjson-go provenance under removed_modules), and remove soulteary generic CI report actions and committed report badges.",
+      "moved_modules": [
+        "github.com/openstor/openstor-kits/highwayhash",
+        "github.com/openstor/openstor-kits/sha256-simd",
+        "github.com/openstor/openstor-kits/sio",
+        "github.com/openstor/openstor-kits/crc64nvme",
+        "github.com/openstor/openstor-kits/md5-simd"
+      ],
+      "removed_active_directories": [
+        "simdjson-go",
+        "simdjson-go/benchmarks"
+      ],
+      "provenance_base_commit": "20872dc2aeff94f0edea166fa1c6018da9c923d3"
     }
-  ]
+  ],
+  "removed_modules": [
+    {
+      "name": "simdjson-go",
+      "directory": "simdjson-go",
+      "module": "github.com/soulteary/otterio-kits/simdjson-go",
+      "upstream": {
+        "repository": "https://github.com/minio/simdjson-go.git",
+        "default_branch": "master",
+        "tag": "v0.4.5",
+        "commit": "d82c779820b28b701fc258ee32f5df4ffc368f2d",
+        "tree": "c36f1a1d4369c0a10930a452aaa618cb90e52ed5",
+        "history_ref": "refs/tags/upstream/simdjson-go/v0.4.5",
+        "commit_count": 451
+      },
+      "import": {
+        "commit": "c55169ea6c677816e320faeaa435c6a9b795eeef"
+      },
+      "licenses": [
+        "LICENSE",
+        "LICENSE.Golang"
+      ],
+      "local_changes": {
+        "scope": "Module identity, self-imports, install examples and license/maintenance notices; benchmark-only metadata aligned with parent module requirements. Runtime module dependencies and algorithms unchanged.",
+        "modified_upstream_files": [
+          "simdjson-go/go.mod",
+          "simdjson-go/examples/simdjson_example.go",
+          "simdjson-go/benchmarks/go.mod",
+          "simdjson-go/benchmarks/benchmarks_test.go",
+          "simdjson-go/examples/openrtb/openrtb_request.go",
+          "simdjson-go/README.md",
+          "simdjson-go/benchmarks/go.sum"
+        ],
+        "auxiliary_dependency_alignment": {
+          "compress": "v1.14.2 -> v1.15.15",
+          "cpuid/v2": "v2.0.9 -> v2.2.3",
+          "x/sys": "v0.0.0-20220704084225-05e143d24a9e (indirect)",
+          "reason": "go mod tidy -go=1.17 for the local parent replacement; versions already selected by the parent module"
+        },
+        "recorded_at_commit": "31f7ef570b3afcc750e85dcf0211885f89dfb4c8"
+      },
+      "upstream_patches": [],
+      "updates": []
+    }
+  ],
+  "removed_modules_note": "Historical import-time provenance records for modules no longer maintained or present in the OpenStor working tree. Each module field records the legacy module path at removal; upstream and import commits and trees remain in Git history."
 }

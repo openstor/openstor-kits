@@ -12,14 +12,14 @@ We recommend always using the latest version to ensure you have the most recent 
 
 ## Reporting a Vulnerability
 
-The otterio-kits maintainers takes security vulnerabilities seriously. We appreciate your efforts to responsibly disclose your findings.
+The OpenStor kits maintainers take security vulnerabilities seriously. We appreciate your efforts to responsibly disclose your findings.
 
 ### How to Report
 
 **Please do NOT report security vulnerabilities through public GitHub issues.**
 
 Report vulnerabilities through the private reporting channel at
-[soulteary/otterio-kits Security](https://github.com/soulteary/otterio-kits/security).
+[openstor/openstor-kits Security](https://github.com/openstor/openstor-kits/security).
 If private reporting is unavailable, open an issue requesting a private contact
 without including vulnerability details. Do not send reports about this fork to the upstream team.
 
@@ -102,7 +102,7 @@ When using `sio`, follow these security best practices:
 
 The inherited documentation mentions upstream reviews and maintenance. Those
 statements do not establish an independent audit of this fork. No independent
-cryptographic audit of the otterio-kits module is claimed here.
+cryptographic audit of this OpenStor kits module is claimed here.
 
 ## Security Updates
 
@@ -117,7 +117,7 @@ Subscribe to repository releases to be notified of security updates.
 ## References
 
 - [DARE Specification](DARE.md)
-- [otterio-kits Security](https://github.com/soulteary/otterio-kits/security)
+- [openstor-kits Security](https://github.com/openstor/openstor-kits/security)
 - [Go Cryptography Policy](https://golang.org/security)
 
 ## Hall of Fame

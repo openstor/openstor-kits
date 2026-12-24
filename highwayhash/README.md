@@ -1,4 +1,4 @@
-> **OtterIO maintenance note (2026-10-08):** This module is independently maintained as `github.com/soulteary/otterio-kits/highwayhash`, based on MinIO `highwayhash` `v1.0.4`. Module paths and install examples below have been updated. Other upstream documentation, attribution, benchmark figures and source links are retained for reference. Published OtterIO module releases are listed in the [release history](https://github.com/soulteary/otterio-kits/releases?q=highwayhash%2F); `highwayhash/v1.0.7` is available. See the [repository maintenance guide](../docs/MAINTENANCE.md).
+> **OpenStor maintenance note:** This module is independently maintained by OpenStor as `github.com/openstor/openstor-kits/highwayhash`, derived from `soulteary/otterio-kits` and based on MinIO `highwayhash` `v1.0.4`. Module paths and install examples below use the OpenStor path. Other upstream documentation, attribution, benchmark figures and source links are retained for reference. OpenStor release tags use the `<directory>/vX.Y.Z` form under `https://github.com/openstor/openstor-kits/tags`; legacy OtterIO tags belong to the prior repository. See the [repository maintenance guide](../docs/MAINTENANCE.md).
 
 ## HighwayHash
 
@@ -20,7 +20,7 @@ All three output sizes of HighwayHash have been declared [stable](https://github
 
 ### Installation
 
-Install: `go get -u github.com/soulteary/otterio-kits/highwayhash`
+Install: `go get -u github.com/openstor/openstor-kits/highwayhash`
 
 ### Intel Performance
 

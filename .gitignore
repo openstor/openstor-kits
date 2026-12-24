@@ -6,3 +6,6 @@
 # Local outputs from the optional per-module report workflows.
 /reports/
 /.benchmark-baseline/
+# Python test bytecode caches.
+__pycache__/
+*.py[cod]

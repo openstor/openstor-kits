@@ -9,7 +9,7 @@ if [[ $# != 1 ]]; then
 fi
 module=$1
 case "$module" in
-  highwayhash|sha256-simd|simdjson-go|sio|crc64nvme|md5-simd|md5-simd/_gen|simdjson-go/benchmarks) ;;
+  highwayhash|sha256-simd|sio|crc64nvme|md5-simd|md5-simd/_gen) ;;
   *) echo "Unknown module: $module" >&2; exit 2 ;;
 esac
 repo_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)

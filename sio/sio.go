@@ -14,10 +14,11 @@
 
 // Modified by otterio-kits maintainers on 2026-10-08: updated module paths.
 // Updated by otterio-kits maintainers on 2026-10-08: attach the package documentation to the package declaration.
+// Updated by OpenStor maintainers on 2026-12-24: updated module path to github.com/openstor/openstor-kits.
 
 // Package sio implements the DARE format. It provides an API for secure
 // en/decrypting IO operations using io.Reader and io.Writer.
-package sio // import "github.com/soulteary/otterio-kits/sio"
+package sio // import "github.com/openstor/openstor-kits/sio"
 
 import (
 	"bytes"

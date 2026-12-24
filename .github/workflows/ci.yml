@@ -39,8 +39,7 @@ jobs:
           - platform: linux
             os: ubuntu-24.04
             arch: amd64
-          # Native ARM execution covers hashes and encryption. simdjson-go
-          # has no ARM parser; native Linux verifies actual parser execution.
+          # Native ARM execution covers hashes and encryption.
           - platform: macos
             os: macos-15
             arch: arm64
@@ -72,7 +71,6 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         env:
           MODULE: ${{ matrix.module }}
-          REQUIRE_SIMDJSON_CPU: ${{ matrix.platform == 'linux' && '1' || '0' }}
         run: bash scripts/check-modules.sh test "$MODULE"
       - name: Test portable implementations
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
@@ -83,10 +81,9 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         env:
           MODULE: ${{ matrix.module }}
-          REQUIRE_SIMDJSON_CPU: ${{ matrix.platform == 'linux' && '1' || '0' }}
         run: |
           case "$MODULE" in
-            simdjson-go|crc64nvme) mode=race-short ;;
+            crc64nvme) mode=race-short ;;
             *) mode=race ;;
           esac
           bash scripts/check-modules.sh "$mode" "$MODULE"

@@ -13,22 +13,21 @@ Usage: scripts/check-modules.sh [layout|verify|test|short|race|race-short|noasm|
   test    Run the original tests on the host platform (default).
   short   Run upstream short tests (including native Linux/386 checks).
   race    Run the original tests with the race detector on the host platform.
-  race-short  Preserve upstream -cpu=1,4 -short race tests for simdjson/CRC.
+  race-short  Preserve upstream -cpu=1,4 -short race tests for CRC.
   noasm   Test portable implementations where supplied by upstream.
   cross   Build packages and test binaries for linux/arm64; do not run them.
-  tools   Generate/compile MD5 assembly and smoke-test benchmark execution.
+  tools   Generate and compile MD5 assembly in isolation.
   architectures  Run SHA256 upstream build checks for all Go targets/tags.
 
-With no module arguments, test all six release modules. verify also checks both
-auxiliary modules; tools selects only those auxiliary modules. Every mode checks
-that the complete module inventory and six-module workspace match the lists in
-this script. Module files are read-only;
-Go may download dependencies and write its normal module/build caches.
+With no module arguments, test all five release modules. verify also checks
+md5-simd/_gen; tools selects only md5-simd/_gen. Every mode checks that the
+complete module inventory and five-module workspace match the lists in this
+script. Module files are read-only; Go may download dependencies and write its
+normal module/build caches.
 All selected modules are checked, then a summary and combined exit status are
 reported. One failure does not suppress checks of the remaining modules.
 Set CROSS_GOOS and CROSS_GOARCH to override the cross-compilation target.
 Set TEST_TIMEOUT to override the per-package test timeout (default: 10m).
-Set REQUIRE_SIMDJSON_CPU=1 to require AVX2/CLMUL support for native parser tests.
 USAGE
 }
 
@@ -43,11 +42,10 @@ case "$mode" in
 esac
 
 repo_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-release_modules=(highwayhash sha256-simd simdjson-go sio crc64nvme md5-simd)
-# Retain upstream tooling as nested modules, but do not publish it as libraries
-# or include it in go.work. The benchmark module intentionally replaces its
-# parent with ../ so it measures this checkout with GOWORK=off.
-auxiliary_modules=(md5-simd/_gen simdjson-go/benchmarks)
+release_modules=(highwayhash sha256-simd sio crc64nvme md5-simd)
+# Retain upstream tooling as a nested module, but do not publish it as a library
+# or include it in go.work. Runtime modules use no local replaces.
+auxiliary_modules=(md5-simd/_gen)
 modules=("${release_modules[@]}")
 if [[ "$mode" == verify ]]; then
   modules+=("${auxiliary_modules[@]}")
@@ -72,7 +70,7 @@ if [[ "$mode" == test || "$mode" == short || "$mode" == race || "$mode" == race-
   fi
 fi
 
-scratch_dir=$(mktemp -d "${TMPDIR:-/tmp}/otterio-kits-check.XXXXXX")
+scratch_dir=$(mktemp -d "${TMPDIR:-/tmp}/openstor-kits-check.XXXXXX")
 trap 'rm -rf "$scratch_dir"' EXIT
 
 require_file() {
@@ -126,7 +124,7 @@ check_layout() {
       done | LC_ALL=C sort
   )
   if [[ "$actual_workspace" != "$expected_workspace" ]]; then
-    echo "go.work must contain exactly the six release modules, without duplicates or auxiliary tools." >&2
+    echo "go.work must contain exactly the five release modules, without duplicates or auxiliary tools." >&2
     printf 'Expected:\n%s\nWorkspace:\n%s\n' "$expected_workspace" "$actual_workspace" >&2
     exit 1
   fi
@@ -134,45 +132,21 @@ check_layout() {
     require_file "$repo_dir/$module/LICENSE"
     require_file "$repo_dir/$module/NOTICE"
     case "$module" in
-      sha256-simd|simdjson-go|md5-simd)
+      sha256-simd|md5-simd)
         require_file "$repo_dir/$module/LICENSE.Golang"
         ;;
     esac
   done
   require_file "$repo_dir/sha256-simd/LICENSE.Intel"
   require_file "$repo_dir/md5-simd/LICENSE.Igneous"
-  echo "Layout verified: six release modules, two auxiliary modules, Go $workspace_go and per-module license materials."
-}
-
-probe_simdjson_cpu() {
-  # This probes platform support; the implementation's existing tests validate
-  # parsing. It also prevents a green amd64 CI run in which parser tests skip.
-  cat > "$scratch_dir/simdjson-cpu.go" <<'GO'
-package main
-
-import (
-    "fmt"
-    "os"
-    simdjson "github.com/soulteary/otterio-kits/simdjson-go"
-)
-
-func main() {
-    supported := simdjson.SupportedCPU()
-    fmt.Printf("simdjson parser CPU support: %t\n", supported)
-    if os.Getenv("REQUIRE_SIMDJSON_CPU") == "1" && !supported {
-        fmt.Fprintln(os.Stderr, "AVX2/CLMUL support is required for this native parser test job")
-        os.Exit(1)
-    }
-}
-GO
-  go run "$scratch_dir/simdjson-cpu.go"
+  echo "Layout verified: five release modules, one auxiliary module, Go $workspace_go and per-module license materials."
 }
 
 validate_module() {
   local module=$1
   case "$module" in
-    highwayhash|sha256-simd|simdjson-go|sio|crc64nvme|md5-simd) ;;
-    md5-simd/_gen|simdjson-go/benchmarks)
+    highwayhash|sha256-simd|sio|crc64nvme|md5-simd) ;;
+    md5-simd/_gen)
       if [[ "$mode" != verify && "$mode" != tools ]]; then
         echo "Auxiliary module $module is available only in verify/tools modes." >&2
         exit 2
@@ -188,7 +162,7 @@ run_module() {
     echo "[$mode] $module ($host_os/$host_arch, $(go env GOVERSION), GOWORK=off)"
     case "$mode" in
       verify)
-        expected_path="github.com/soulteary/otterio-kits/$module"
+        expected_path="github.com/openstor/openstor-kits/$module"
         actual_path=$(go list -m -f '{{.Path}}')
         if [[ "$actual_path" != "$expected_path" ]]; then
           echo "Expected module $expected_path, found $actual_path" >&2
@@ -199,70 +173,34 @@ run_module() {
         ;;
       tools)
         go test -count=1 -timeout="$test_timeout" ./...
-        case "$module" in
-          md5-simd/_gen)
-            generated_dir="$scratch_dir/generated-md5"
-            mkdir -p "$generated_dir"
-            go run gen.go -out "$generated_dir/md5block_amd64.s" \
-              -stubs "$generated_dir/md5block_amd64.go" -pkg md5simd
-            # Compile the actual output in isolation: generating files alone
-            # would not prove that Go accepts both stubs and assembly.
-            printf 'module otterio-generated-md5\n\ngo %s\n' "$(go env GOVERSION | sed 's/^go//')" > "$generated_dir/go.mod"
-            (cd "$generated_dir" && GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go test ./...)
-            ;;
-          simdjson-go/benchmarks)
-            # Both upstream benchmarks use fixtures retained in this module.
-            # One iteration checks the entry points; it is not a performance comparison.
-            go test -run '^$' -bench '^(BenchmarkJsoniterApache_builds|BenchmarkBugerJsonParserLarge)$' \
-              -benchtime=1x -count=1 -timeout="$test_timeout" ./...
-            ;;
-        esac
+        generated_dir="$scratch_dir/generated-md5"
+        mkdir -p "$generated_dir"
+        go run gen.go -out "$generated_dir/md5block_amd64.s" \
+          -stubs "$generated_dir/md5block_amd64.go" -pkg md5simd
+        # Compile the actual output in isolation: generating files alone
+        # would not prove that Go accepts both stubs and assembly.
+        printf 'module example.com/openstor-generated-md5\n\ngo %s\n' "$(go env GOVERSION | sed 's/^go//')" > "$generated_dir/go.mod"
+        (cd "$generated_dir" && GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go test ./...)
         ;;
       test)
-        if [[ "$module" == simdjson-go ]]; then
-          probe_simdjson_cpu
-          if [[ "$host_arch" != amd64 ]]; then
-            echo "simdjson-go has no parser fallback on this architecture; upstream parser tests skip."
-          fi
-        fi
         go test -count=1 -timeout="$test_timeout" ./...
         ;;
       short)
-        if [[ "$module" == simdjson-go ]]; then
-          probe_simdjson_cpu
-        fi
         go test -short -count=1 -timeout="$test_timeout" ./...
         ;;
       race)
-        if [[ "$module" == simdjson-go ]]; then
-          probe_simdjson_cpu
-        fi
         CGO_ENABLED=1 go test -race -count=1 -timeout="$test_timeout" ./...
         ;;
       race-short)
         case "$module" in
-          simdjson-go|crc64nvme) ;;
-          *) echo "race-short is reserved for upstream simdjson-go and crc64nvme checks." >&2; exit 2 ;;
+          crc64nvme) ;;
+          *) echo "race-short is reserved for upstream crc64nvme checks." >&2; exit 2 ;;
         esac
-        if [[ "$module" == simdjson-go ]]; then
-          probe_simdjson_cpu
-        fi
         CGO_ENABLED=1 go test -cpu=1,4 -short -race -count=1 -timeout="$test_timeout" ./...
         ;;
       noasm)
         case "$module" in
           highwayhash|sha256-simd|crc64nvme|md5-simd)
-            go test -tags=noasm -count=1 -timeout="$test_timeout" ./...
-            ;;
-          simdjson-go)
-            echo "Upstream noasm tests validate unsupported-platform stubs, not a parser fallback."
-            for excluded_tag in noasm appengine; do
-              selected_assembly=$(GOARCH=amd64 go list -tags="$excluded_tag" -f '{{join .SFiles " "}}' .)
-              if [[ -n "$selected_assembly" ]]; then
-                echo "$excluded_tag unexpectedly selects assembly: $selected_assembly" >&2
-                exit 1
-              fi
-            done
             go test -tags=noasm -count=1 -timeout="$test_timeout" ./...
             ;;
           sio)
@@ -297,7 +235,7 @@ run_module() {
 # A fresh Bash process keeps errexit active inside every module. Calling a
 # function/subshell from an if/! condition would disable errexit in its body,
 # potentially hiding failed commands followed by successful commands.
-if [[ "${OTTERIO_CHECK_MODULE_CHILD:-0}" == 1 ]]; then
+if [[ "${OPENSTOR_CHECK_MODULE_CHILD:-0}" == 1 ]]; then
   if [[ "${#modules[@]}" != 1 ]]; then
     echo "Internal module runner requires exactly one module." >&2
     exit 2
@@ -319,7 +257,7 @@ failed_modules=()
 results=()
 for module in "${modules[@]}"; do
   set +e
-  OTTERIO_CHECK_MODULE_CHILD=1 bash "$repo_dir/scripts/check-modules.sh" "$mode" "$module"
+  OPENSTOR_CHECK_MODULE_CHILD=1 bash "$repo_dir/scripts/check-modules.sh" "$mode" "$module"
   status=$?
   set -e
   if [[ "$status" == 0 ]]; then

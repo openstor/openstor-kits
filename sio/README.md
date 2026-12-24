@@ -1,4 +1,4 @@
-> **OtterIO maintenance note (2026-10-08):** This module is independently maintained as `github.com/soulteary/otterio-kits/sio`, based on MinIO `sio` `v0.5.1`. Module paths and install examples below have been updated. Other upstream documentation, attribution, benchmark figures and source links are retained for reference. Published OtterIO module releases are listed in the [release history](https://github.com/soulteary/otterio-kits/releases?q=sio%2F); `sio/v0.5.4` is available. See the [repository maintenance guide](../docs/MAINTENANCE.md).
+> **OpenStor maintenance note:** This module is independently maintained by OpenStor as `github.com/openstor/openstor-kits/sio`, derived from `soulteary/otterio-kits` and based on MinIO `sio` `v0.5.1`. Module paths and install examples below use the OpenStor path. Other upstream documentation, attribution, benchmark figures and source links are retained for reference. OpenStor release tags use the `<directory>/vX.Y.Z` form under `https://github.com/openstor/openstor-kits/tags`; legacy OtterIO tags belong to the prior repository. See the [repository maintenance guide](../docs/MAINTENANCE.md).
 
 # Secure IO
 
@@ -53,14 +53,14 @@ Its main properties are:
 - Support for long data streams - up to 256 TB under the same key
 - Random access - arbitrary sequences / ranges can be decrypted independently
 
-**Install:** `go get -u github.com/soulteary/otterio-kits/sio`
+**Install:** `go get -u github.com/openstor/openstor-kits/sio`
 
 The upstream documentation describes DARE and `github.com/minio/sio` as stable and production-ready. This fork has its own releases and validation; see the [maintenance guide](../docs/MAINTENANCE.md).
 
 We also provide a CLI tool to en/decrypt arbitrary data streams directly from
 your command line:
 
-**Install ncrypt:** `go install github.com/soulteary/otterio-kits/sio/cmd/ncrypt@latest && ncrypt -h`
+**Install ncrypt:** `go install github.com/openstor/openstor-kits/sio/cmd/ncrypt@latest && ncrypt -h`
 
 ## Contributing
 
