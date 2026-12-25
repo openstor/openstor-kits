@@ -122,11 +122,11 @@ jobs:
           MODULES: ${{ needs.changes.outputs.runtime }}
         run: |
           set -euo pipefail
-          modules="$(python3 -c 'import json,os; print(" ".join(json.loads(os.environ["MODULES"])))')"
-          bash scripts/check-modules.sh verify $modules
-          bash scripts/check-modules.sh test $modules
-          bash scripts/check-modules.sh noasm $modules
-          for module in $modules; do
+          mapfile -t modules < <(python3 -c 'import json,os; print("\n".join(json.loads(os.environ["MODULES"])))')
+          bash scripts/check-modules.sh verify "${modules[@]}"
+          bash scripts/check-modules.sh test "${modules[@]}"
+          bash scripts/check-modules.sh noasm "${modules[@]}"
+          for module in "${modules[@]}"; do
             case "$module" in
               crc64nvme) bash scripts/check-modules.sh race-short "$module" ;;
               *) bash scripts/check-modules.sh race "$module" ;;
