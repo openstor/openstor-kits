@@ -16,13 +16,13 @@ All report generation uses repository-local scripts (`scripts/check-reports.sh` 
 - `coverage.txt`: per-function coverage from `go tool cover -func`.
 - `coverage-summary.json` and `coverage-report.md`: machine-readable and Markdown summaries written by `scripts/check-coverage.py`.
 
-`scripts/check-coverage.py` parses `coverage.out` directly (statement-weighted over all profile blocks across `./...`, ignoring `0`-statement boundary blocks like `go tool cover`) and fails the job when total coverage falls below the module floor or when the profile is missing or malformed. It also rejects unknown or removed module names with a usage error. (`go tool cover -func` sums only statements matched to AST functions, so its printed total can differ slightly; `go test` package lines report per-package percentages.) Current statement floors are set slightly below observed profile baselines on Go 1.27.5 Linux/amd64 race runs so real test deletions fail while minor statement drift does not:
+`scripts/check-coverage.py` parses `coverage.out` directly (statement-weighted over all profile blocks across `./...`, ignoring `0`-statement boundary blocks like `go tool cover`) and fails the job when total coverage falls below the module floor or when the profile is missing or malformed. It also rejects unknown or removed module names with a usage error. (`go tool cover -func` sums only statements matched to AST functions, so its printed total can differ slightly; `go test` package lines report per-package percentages.) Current statement floors are set slightly below observed profile baselines on Go 1.27.5 Linux/amd64 race runs so real test deletions fail while minor statement drift and CPU-feature coverage variance do not:
 
 | Module | Minimum coverage | Profile baseline (race, atomic) |
 | --- | --- | --- |
 | `crc64nvme` | 98.0% | 100.0% (65/65) |
 | `highwayhash` | 98.0% | 100.0% (263/263) |
-| `md5-simd` | 94.0% | 95.94% (378/394) |
+| `md5-simd` | 85.0% | 95.94% on AVX512 hosts; 86.8% on AVX2-only CI runners |
 | `sha256-simd` | 96.0% | 98.34% (355/361) |
 | `sio` (including `sio/cmd/ncrypt`) | 84.0% | 86.43% (841/973) |
 

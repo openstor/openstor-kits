@@ -18,12 +18,13 @@ CHECK_COVERAGE = REPO / "scripts" / "check-coverage.py"
 CHECK_REPORTS = REPO / "scripts" / "check-reports.sh"
 
 # Hand-derived floors: slightly below measured GOWORK=off race profile coverage
-# on Linux/amd64 (crc64nvme 100.0, highwayhash 100.0, md5-simd 95.94,
-# sha256-simd 98.34, sio 86.43 including cmd/ncrypt).
+# on Linux/amd64 (crc64nvme 100.0, highwayhash 100.0, sha256-simd 98.34,
+# sio 86.43 including cmd/ncrypt); md5-simd floor allows AVX2-only CI
+# runners where AVX512 paths are not exercised (~86.8%).
 MINIMUMS = {
     "crc64nvme": 98.0,
     "highwayhash": 98.0,
-    "md5-simd": 94.0,
+    "md5-simd": 85.0,
     "sha256-simd": 96.0,
     "sio": 84.0,
 }

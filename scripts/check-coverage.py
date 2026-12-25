@@ -12,15 +12,18 @@ import sys
 
 
 # Statement-weighted floors over all blocks in the coverprofile for ./...,
-# measured with GOWORK=off, -race and -covermode=atomic on Go 1.27.5 linux/amd64
-# and set slightly below the baseline: crc64nvme 100.0%, highwayhash 100.0%,
-# md5-simd 95.94%, sha256-simd 98.34%, sio (including cmd/ncrypt) 86.43%.
+# measured with GOWORK=off, -race and -covermode=atomic on Go 1.27.5 linux/amd64.
+# md5-simd coverage depends on CPU features: AVX512-capable hosts report ~95.9%
+# while GitHub ubuntu-latest runners without AVX512 report ~86.8%. Its floor is
+# set below that portable CI baseline; the other floors match local baselines:
+# crc64nvme 100.0%, highwayhash 100.0%, sha256-simd 98.34%, sio (including
+# cmd/ncrypt) 86.43%.
 # (go tool cover -func reports slightly different totals because it sums only
 # statements matched to AST functions.)
 THRESHOLDS = {
     "crc64nvme": 98.0,
     "highwayhash": 98.0,
-    "md5-simd": 94.0,
+    "md5-simd": 85.0,
     "sha256-simd": 96.0,
     "sio": 84.0,
 }
