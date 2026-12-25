@@ -122,7 +122,10 @@ jobs:
           MODULES: ${{ needs.changes.outputs.runtime }}
         run: |
           set -euo pipefail
-          mapfile -t modules < <(python3 -c 'import json,os; print("\n".join(json.loads(os.environ["MODULES"])))')
+          modules=()
+          while IFS= read -r module; do
+            modules+=("$module")
+          done < <(python3 -c 'import json,os; print("\n".join(json.loads(os.environ["MODULES"])))')
           bash scripts/check-modules.sh verify "${modules[@]}"
           bash scripts/check-modules.sh test "${modules[@]}"
           bash scripts/check-modules.sh noasm "${modules[@]}"
