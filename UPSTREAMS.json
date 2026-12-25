@@ -9,13 +9,15 @@
     "derived_from": "https://github.com/soulteary/otterio-kits",
     "derived_commit": "20872dc2aeff94f0edea166fa1c6018da9c923d3",
     "go_version": "1.27.5",
-    "note": "Current OpenStor maintenance identity. Upstream baseline URLs, import records, and historical maintenance_updates remain unchanged attribution."
+    "note": "Current OpenStor maintenance identity: one root Go module with five packages, released under repository-wide semantic version tags. Upstream baseline URLs, import records, and historical maintenance_updates remain unchanged attribution.",
+    "module": "github.com/openstor/openstor-kits",
+    "tag_scheme": "vX.Y.Z"
   },
   "modules": [
     {
       "name": "highwayhash",
       "directory": "highwayhash",
-      "module": "github.com/openstor/openstor-kits/highwayhash",
+      "module": "github.com/openstor/openstor-kits",
       "upstream": {
         "repository": "https://github.com/minio/highwayhash.git",
         "default_branch": "master",
@@ -40,12 +42,13 @@
         "recorded_at_commit": "31f7ef570b3afcc750e85dcf0211885f89dfb4c8"
       },
       "upstream_patches": [],
-      "updates": []
+      "updates": [],
+      "package": "github.com/openstor/openstor-kits/highwayhash"
     },
     {
       "name": "sha256-simd",
       "directory": "sha256-simd",
-      "module": "github.com/openstor/openstor-kits/sha256-simd",
+      "module": "github.com/openstor/openstor-kits",
       "upstream": {
         "repository": "https://github.com/minio/sha256-simd.git",
         "default_branch": "master",
@@ -78,12 +81,13 @@
           "description": "Remove inherited jocover-derived ARM64 assembly; delegate ARM64 public hash entry points to Go crypto/sha256. Preserve Intel BSD terms for AVX512 source and generated assembly.",
           "details": "sha256-simd/PROVENANCE.md"
         }
-      ]
+      ],
+      "package": "github.com/openstor/openstor-kits/sha256-simd"
     },
     {
       "name": "sio",
       "directory": "sio",
-      "module": "github.com/openstor/openstor-kits/sio",
+      "module": "github.com/openstor/openstor-kits",
       "upstream": {
         "repository": "https://github.com/minio/sio.git",
         "default_branch": "master",
@@ -110,12 +114,13 @@
         "recorded_at_commit": "31f7ef570b3afcc750e85dcf0211885f89dfb4c8"
       },
       "upstream_patches": [],
-      "updates": []
+      "updates": [],
+      "package": "github.com/openstor/openstor-kits/sio"
     },
     {
       "name": "crc64nvme",
       "directory": "crc64nvme",
-      "module": "github.com/openstor/openstor-kits/crc64nvme",
+      "module": "github.com/openstor/openstor-kits",
       "upstream": {
         "repository": "https://github.com/minio/crc64nvme.git",
         "default_branch": "main",
@@ -140,12 +145,13 @@
         "recorded_at_commit": "31f7ef570b3afcc750e85dcf0211885f89dfb4c8"
       },
       "upstream_patches": [],
-      "updates": []
+      "updates": [],
+      "package": "github.com/openstor/openstor-kits/crc64nvme"
     },
     {
       "name": "md5-simd",
       "directory": "md5-simd",
-      "module": "github.com/openstor/openstor-kits/md5-simd",
+      "module": "github.com/openstor/openstor-kits",
       "upstream": {
         "repository": "https://github.com/minio/md5-simd.git",
         "default_branch": "master",
@@ -208,7 +214,8 @@
             ]
           }
         }
-      ]
+      ],
+      "package": "github.com/openstor/openstor-kits/md5-simd"
     }
   ],
   "auxiliary_modules": [

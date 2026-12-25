@@ -43,6 +43,18 @@ esac
 
 repo_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 release_modules=(highwayhash sha256-simd sio crc64nvme md5-simd)
+module_directory() {
+  case "$1" in
+    md5-simd/_gen) printf '%s\n' "$repo_dir/md5-simd/_gen" ;;
+    *) printf '%s\n' "$repo_dir" ;;
+  esac
+}
+module_pattern() {
+  case "$1" in
+    md5-simd/_gen) printf '%s\n' './...' ;;
+    *) printf '%s\n' "./$1/..." ;;
+  esac
+}
 # Retain upstream tooling as a nested module, but do not publish it as a library.
 # Runtime modules use no local replaces.
 auxiliary_modules=(md5-simd/_gen)
@@ -81,33 +93,38 @@ require_file() {
 }
 
 check_layout() {
-  local expected_modules actual_modules module module_file module_dir module_go expected_go
-  expected_modules=$(printf '%s\n' "${release_modules[@]}" "${auxiliary_modules[@]}" | LC_ALL=C sort)
-  actual_modules=$(
+  local expected_go actual_module inventory module module_dir
+  if [[ -e "$repo_dir/go.work" || -e "$repo_dir/go.work.sum" ]]; then
+    echo "Repository-level Go workspace files are not tracked; test each package with GOWORK=off." >&2
+    exit 1
+  fi
+  inventory=$(
     find "$repo_dir" -type d \( -name .git -o -name .agents -o -name .codex \) -prune -o -type f -name go.mod -print |
       while IFS= read -r module_file; do
-        module_dir=${module_file%/go.mod}
-        printf '%s\n' "${module_dir#"$repo_dir"/}"
+        printf '%s\n' "${module_file#"$repo_dir"/}"
       done | LC_ALL=C sort
   )
-  if [[ "$actual_modules" != "$expected_modules" ]]; then
-    echo "go.mod inventory differs from the explicit release + auxiliary module lists." >&2
-    printf 'Expected:\n%s\nDiscovered:\n%s\n' "$expected_modules" "$actual_modules" >&2
+  if [[ "$inventory" != $'go.mod\nmd5-simd/_gen/go.mod' ]]; then
+    echo "go.mod inventory must contain only the root module and md5-simd/_gen." >&2
+    printf 'Discovered:\n%s\n' "$inventory" >&2
     exit 1
   fi
-  if [[ -e "$repo_dir/go.work" || -e "$repo_dir/go.work.sum" ]]; then
-    echo "Repository-level Go workspace files are not tracked; test each module with GOWORK=off." >&2
+  expected_go=$(cd "$repo_dir" && go mod edit -json | awk -F '"' '/"Go":/ {print $4}')
+  actual_module=$(cd "$repo_dir" && go mod edit -json | awk -F '"' '/"Path":/ {print $4; exit}')
+  if [[ "$actual_module" != "github.com/openstor/openstor-kits" ]]; then
+    echo "Root go.mod module path is $actual_module; expected github.com/openstor/openstor-kits." >&2
     exit 1
   fi
-  expected_go=$(cd "$repo_dir/${release_modules[0]}" && go mod edit -json | awk -F '"' '/"Go":/ {print $4}')
-  for module in "${release_modules[@]}" "${auxiliary_modules[@]}"; do
-    module_go=$(cd "$repo_dir/$module" && go mod edit -json | awk -F '"' '/"Go":/ {print $4}')
-    if [[ "$module_go" != "$expected_go" ]]; then
-      echo "$module/go.mod uses Go $module_go; expected $expected_go." >&2
+  module_go=$(cd "$repo_dir/md5-simd/_gen" && go mod edit -json | awk -F '"' '/"Go":/ {print $4}')
+  if [[ "$module_go" != "$expected_go" ]]; then
+    echo "md5-simd/_gen/go.mod uses Go $module_go; expected $expected_go." >&2
+    exit 1
+  fi
+  for module in "${release_modules[@]}"; do
+    if [[ ! -d "$repo_dir/$module" ]]; then
+      echo "Missing package directory: $module" >&2
       exit 1
     fi
-  done
-  for module in "${release_modules[@]}"; do
     require_file "$repo_dir/$module/LICENSE"
     require_file "$repo_dir/$module/NOTICE"
     case "$module" in
@@ -118,7 +135,7 @@ check_layout() {
   done
   require_file "$repo_dir/sha256-simd/LICENSE.Intel"
   require_file "$repo_dir/md5-simd/LICENSE.Igneous"
-  echo "Layout verified: five release modules, one auxiliary module, Go $expected_go and per-module license materials."
+  echo "Layout verified: one root Go module with five packages, one auxiliary generator module, Go $expected_go and per-package license materials."
 }
 
 validate_module() {
@@ -137,17 +154,24 @@ validate_module() {
 
 run_module() {
     local module=$1
-    cd "$repo_dir/$module"
+    local module_dir pattern
+    module_dir=$(module_directory "$module")
+    pattern=$(module_pattern "$module")
+    cd "$module_dir"
     echo "[$mode] $module ($host_os/$host_arch, $(go env GOVERSION), GOWORK=off)"
     case "$mode" in
       verify)
-        expected_path="github.com/openstor/openstor-kits/$module"
+        if [[ "$module" == md5-simd/_gen ]]; then
+          expected_path="github.com/openstor/openstor-kits/md5-simd/_gen"
+        else
+          expected_path="github.com/openstor/openstor-kits"
+        fi
         actual_path=$(go list -m -f '{{.Path}}')
         if [[ "$actual_path" != "$expected_path" ]]; then
           echo "Expected module $expected_path, found $actual_path" >&2
           exit 1
         fi
-        go list -deps -test ./... > /dev/null
+        go list -deps -test "$pattern" > /dev/null
         go mod verify
         ;;
       tools)
@@ -162,25 +186,25 @@ run_module() {
         (cd "$generated_dir" && GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go test ./...)
         ;;
       test)
-        go test -count=1 -timeout="$test_timeout" ./...
+        go test -count=1 -timeout="$test_timeout" "$pattern"
         ;;
       short)
-        go test -short -count=1 -timeout="$test_timeout" ./...
+        go test -short -count=1 -timeout="$test_timeout" "$pattern"
         ;;
       race)
-        CGO_ENABLED=1 go test -race -count=1 -timeout="$test_timeout" ./...
+        CGO_ENABLED=1 go test -race -count=1 -timeout="$test_timeout" "$pattern"
         ;;
       race-short)
         case "$module" in
           crc64nvme) ;;
           *) echo "race-short is reserved for upstream crc64nvme checks." >&2; exit 2 ;;
         esac
-        CGO_ENABLED=1 go test -cpu=1,4 -short -race -count=1 -timeout="$test_timeout" ./...
+        CGO_ENABLED=1 go test -cpu=1,4 -short -race -count=1 -timeout="$test_timeout" "$pattern"
         ;;
       noasm)
         case "$module" in
           highwayhash|sha256-simd|crc64nvme|md5-simd)
-            go test -tags=noasm -count=1 -timeout="$test_timeout" ./...
+            go test -tags=noasm -count=1 -timeout="$test_timeout" "$pattern"
             ;;
           sio)
             echo "Skipping noasm: upstream does not define this build tag; covered by native tests."
@@ -192,15 +216,15 @@ run_module() {
           echo "architectures uses sha256-simd's upstream platform/tag build script." >&2
           exit 2
         fi
-        CGO_ENABLED=0 sh ./test-architectures.sh
+        (cd "$repo_dir/sha256-simd" && CGO_ENABLED=0 sh ./test-architectures.sh)
         ;;
       cross)
         target_os=${CROSS_GOOS:-linux}
         target_arch=${CROSS_GOARCH:-arm64}
         echo "Compile only: $target_os/$target_arch. No target tests are executed."
         export GOOS="$target_os" GOARCH="$target_arch" CGO_ENABLED=0
-        go build ./...
-        packages=$(go list ./...)
+        go build "$pattern"
+        packages=$(go list "$pattern")
         mkdir -p "$scratch_dir/$module"
         index=0
         for package in $packages; do

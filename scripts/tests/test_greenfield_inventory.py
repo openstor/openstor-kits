@@ -9,15 +9,9 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[2]
-PUBLIC_MODULES = {
-    "crc64nvme": "github.com/openstor/openstor-kits/crc64nvme",
-    "highwayhash": "github.com/openstor/openstor-kits/highwayhash",
-    "md5-simd": "github.com/openstor/openstor-kits/md5-simd",
-    "sha256-simd": "github.com/openstor/openstor-kits/sha256-simd",
-    "sio": "github.com/openstor/openstor-kits/sio",
-}
+PUBLIC_PACKAGES = ("crc64nvme", "highwayhash", "md5-simd", "sha256-simd", "sio")
 EXPECTED_GO_MODS = {
-    **PUBLIC_MODULES,
+    ".": "github.com/openstor/openstor-kits",
     "md5-simd/_gen": "github.com/openstor/openstor-kits/md5-simd/_gen",
 }
 BANNED_ACTIONS = (
@@ -36,18 +30,24 @@ class GreenfieldInventoryTests(unittest.TestCase):
         ).stdout.strip()
         self.assertEqual(tracked, "", "go.work files must not be tracked")
 
-    def test_exactly_six_go_mod_files_with_expected_paths_and_go_version(self):
+    def test_root_and_generator_go_mod_files_with_expected_paths_and_go_version(self):
         actual_files = sorted(
             path.relative_to(ROOT).as_posix()
             for path in ROOT.rglob("go.mod")
             if ".git" not in path.relative_to(ROOT).parts
         )
-        expected_files = sorted(f"{directory}/go.mod" for directory in EXPECTED_GO_MODS)
+        expected_files = sorted(
+            "go.mod" if directory == "." else f"{directory}/go.mod"
+            for directory in EXPECTED_GO_MODS
+        )
         self.assertEqual(actual_files, expected_files)
+        for package in PUBLIC_PACKAGES:
+            self.assertTrue((ROOT / package).is_dir(), f"missing package directory: {package}")
+            self.assertFalse((ROOT / package / "go.mod").exists(), f"unexpected nested module: {package}")
 
         for directory, module_path in sorted(EXPECTED_GO_MODS.items()):
             with self.subTest(module=directory):
-                go_mod = ROOT / directory / "go.mod"
+                go_mod = ROOT / "go.mod" if directory == "." else ROOT / directory / "go.mod"
                 result = subprocess.run(
                     ["go", "mod", "edit", "-json", str(go_mod)],
                     check=True, capture_output=True, text=True,

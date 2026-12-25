@@ -1,12 +1,12 @@
 # Provenance and licenses
 
-This repository maintains five independent public Go modules imported from the upstream MinIO versions originally tracked by the kits repository, and maintained today under `github.com/openstor/openstor-kits`. `minio-go/v7` is outside its scope. Original source, copyright notices, and primary LICENSE files are retained byte-for-byte; module-path changes do not replace existing licenses.
+This repository publishes one root Go module, `github.com/openstor/openstor-kits`, containing five packages imported from upstream projects originally tracked by the kits repository. `minio-go/v7` is outside its scope. Original source, copyright notices, and primary LICENSE files are retained byte-for-byte; module-path changes do not replace existing licenses.
 
-Each retained module has an added `NOTICE` containing its upstream URL, fixed baseline, and applicable license inventory for independent distribution. Both the root `NOTICE` and each module `NOTICE` append an OpenStor provenance paragraph recording derivation from `soulteary/otterio-kits` at commit `20872dc2aeff94f0edea166fa1c6018da9c923d3`; all prior NOTICE text and license files remain unchanged.
+Each package directory retains its own `NOTICE` containing its upstream URL, fixed baseline, and applicable license inventory for distribution. Both the root `NOTICE` and each package `NOTICE` append an OpenStor provenance paragraph recording derivation from `soulteary/otterio-kits` at commit `20872dc2aeff94f0edea166fa1c6018da9c923d3`; all prior NOTICE text and license files remain unchanged.
 
-Original inventory date: 2026-10-08 (Asia/Shanghai), updated for OpenStor module ownership. This inventory describes fixed-baseline materials for retained modules; it does not claim a complete audit of historical provenance, test data, or transitive dependencies.
+Original inventory date: 2026-10-08 (Asia/Shanghai), updated for OpenStor module ownership. This inventory describes fixed-baseline materials for retained packages; it does not claim a complete audit of historical provenance, test data, or transitive dependencies.
 
-## Module license materials
+## Package license materials
 
 - **`highwayhash`, baseline `v1.0.4`**: primary license Apache-2.0; original Minio Inc. source notices are retained. Sources: [upstream version](https://github.com/minio/highwayhash/tree/v1.0.4), [upstream LICENSE](https://github.com/minio/highwayhash/blob/v1.0.4/LICENSE). Local: [LICENSE](../highwayhash/LICENSE).
 - **`sha256-simd`, baseline `v1.0.1`**: primary license Apache-2.0. `sha256_test.go` contains full Go Authors BSD-3-Clause terms, copied into `LICENSE.Golang` with original headers retained. `sha256block_amd64.s` contains Kristofer Peterson's Apache-2.0 notice. Sources: [upstream version](https://github.com/minio/sha256-simd/tree/v1.0.1), [upstream LICENSE](https://github.com/minio/sha256-simd/blob/v1.0.1/LICENSE), [Go BSD source notice](https://github.com/minio/sha256-simd/blob/v1.0.1/sha256_test.go), [Kristofer Peterson notice](https://github.com/minio/sha256-simd/blob/v1.0.1/sha256block_amd64.s). Local: [LICENSE](../sha256-simd/LICENSE), [LICENSE.Golang](../sha256-simd/LICENSE.Golang), [LICENSE.Intel](../sha256-simd/LICENSE.Intel). Intel-derived AVX512 source and generated assembly also carry BSD-3-Clause terms.
@@ -31,7 +31,7 @@ Existing historical `Modified by otterio-kits maintainers` notices remain in fil
 
 ## Distribution materials
 
-Each independent Go module distribution should include its LICENSE, applicable `LICENSE.Golang` / `LICENSE.Igneous` / `LICENSE.Intel`, original copyright headers, and module attribution. Root LICENSE and NOTICE files cannot replace module-specific materials.
+The root module distribution includes the root `LICENSE` and `NOTICE` plus all per-package `LICENSE*`, `LICENSE.Golang` / `LICENSE.Igneous` / `LICENSE.Intel`, `NOTICE`, and original source attribution files in the tagged tree. Root LICENSE and NOTICE files cannot replace package-specific materials.
 
 OpenStor binary/container distributions should provide applicable Apache, BSD, and MIT copyright/license notices in release notes or accompanying materials. Preserve any new upstream NOTICE or license materials when accepting patches and update this inventory. References: [Apache-2.0 section 4](https://www.apache.org/licenses/LICENSE-2.0.txt), [BSD-3-Clause](https://opensource.org/license/bsd-3-clause), [MIT](https://opensource.org/license/mit).
 

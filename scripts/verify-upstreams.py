@@ -20,7 +20,7 @@ MODULES = (
     "crc64nvme",
     "md5-simd",
 )
-MODULE_PREFIX = "github.com/openstor/openstor-kits/"
+MODULE_PREFIX = "github.com/openstor/openstor-kits"
 OBJECT_ID = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
 
 
@@ -69,7 +69,7 @@ def validate_manifest(manifest):
     entries = manifest["modules"]
     if len(entries) != len(MODULES):
         raise VerificationError(f"Expected {len(MODULES)} published modules, found {len(entries)}")
-    seen_names, seen_dirs, seen_paths = set(), set(), set()
+    seen_names, seen_dirs, seen_packages = set(), set(), set()
     validated = []
     for index, entry in enumerate(entries):
         context = f"modules[{index}]"
@@ -78,15 +78,16 @@ def validate_manifest(manifest):
         name = require_string(entry, "name", context)
         directory = require_string(entry, "directory", context)
         module = require_string(entry, "module", context)
+        package = require_string(entry, "package", context)
         if name not in MODULES:
-            raise VerificationError(f"Unexpected published module: {name}")
-        if directory != name or module != MODULE_PREFIX + name:
-            raise VerificationError(f"{name}: directory or module path does not match the published module")
-        if name in seen_names or directory in seen_dirs or module in seen_paths:
-            raise VerificationError(f"Duplicate module name, directory or path: {name}")
+            raise VerificationError(f"Unexpected published package: {name}")
+        if directory != name or module != MODULE_PREFIX or package != MODULE_PREFIX + "/" + name:
+            raise VerificationError(f"{name}: directory, module or package path does not match the published module layout")
+        if name in seen_names or directory in seen_dirs or package in seen_packages:
+            raise VerificationError(f"Duplicate package name, directory or import path: {name}")
         seen_names.add(name)
         seen_dirs.add(directory)
-        seen_paths.add(module)
+        seen_packages.add(package)
         upstream = entry.get("upstream")
         imported = entry.get("import")
         if not isinstance(upstream, dict) or not isinstance(imported, dict):
@@ -130,11 +131,17 @@ def verify(repo):
     except (OSError, UnicodeError, json.JSONDecodeError) as error:
         raise VerificationError(f"Cannot read {manifest_path}: {error}") from error
     entries = validate_manifest(manifest)
-    # Nested generator modules are retained upstream tooling, not additional
-    # first-level published modules.
-    actual_dirs = {path.parent.name for path in repo.glob("*/go.mod")}
-    if actual_dirs != set(MODULES) or (repo / "go.mod").exists():
-        raise VerificationError(f"Published go.mod inventory mismatch: {sorted(actual_dirs)}")
+    # The five published packages share one root module. The nested generator
+    # remains upstream tooling and is not part of the published module.
+    inventory = sorted(
+        path.relative_to(repo).as_posix()
+        for path in repo.rglob("go.mod")
+        if ".git" not in path.relative_to(repo).parts
+    )
+    if inventory != ["go.mod", "md5-simd/_gen/go.mod"]:
+        raise VerificationError(f"Published go.mod inventory mismatch: {inventory}")
+    if read_module_path(repo / "go.mod") != MODULE_PREFIX:
+        raise VerificationError("Root go.mod does not declare github.com/openstor/openstor-kits")
     all_commits = set()
     total_count = 0
     failures = []
@@ -144,9 +151,10 @@ def verify(repo):
         upstream = entry["upstream"]
         errors = []
         try:
-            actual_module = read_module_path(repo / entry["directory"] / "go.mod")
-            if actual_module != entry["module"]:
-                errors.append(f"go.mod declares {actual_module}, expected {entry['module']}")
+            if not (repo / entry["directory"]).is_dir():
+                errors.append("package directory is missing")
+            if (repo / entry["directory"] / "go.mod").exists():
+                errors.append("published package directory contains a nested go.mod")
             for revision, label in ((baseline, "baseline"), (imported, "import")):
                 resolved = git(repo, "rev-parse", "--verify", f"{revision}^{{commit}}")
                 if resolved != revision:

@@ -5,7 +5,7 @@
 # OpenStor Kits
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](./LICENSE)
-[![Go](https://img.shields.io/badge/Go-1.27.5-00ADD8.svg?logo=go&logoColor=white)](./md5-simd/go.mod)
+[![Go](https://img.shields.io/badge/Go-1.27.5-00ADD8.svg?logo=go&logoColor=white)](./go.mod)
 [![GitHub](https://img.shields.io/badge/GitHub-openstor%2Fopenstor--kits-181717.svg?logo=github)](https://github.com/openstor/openstor-kits)
 [![Modules](https://github.com/openstor/openstor-kits/actions/workflows/ci.yml/badge.svg)](https://github.com/openstor/openstor-kits/actions/workflows/ci.yml)
 [![Quality](https://github.com/openstor/openstor-kits/actions/workflows/quality.yml/badge.svg)](https://github.com/openstor/openstor-kits/actions/workflows/quality.yml)
@@ -13,14 +13,14 @@
 
 </div>
 
-OpenStor Kits is a collection of five independent core Go libraries for hashing, checksums, and streaming encryption, maintained for OpenStor under `github.com/openstor/openstor-kits`. Each library has its own `go.mod`, tests, license materials, and release tags.
+OpenStor Kits is one Go module, `github.com/openstor/openstor-kits`, providing five foundational packages for hashing, checksums, and streaming encryption. The repository is released as a single project with repository-wide semantic version tags such as `v1.0.0`. The five packages retain their own tests, upstream package names, and license materials.
 
 > [!IMPORTANT]
 > OpenStor Kits is an independent collection of upstream-derived Go libraries and is **not** affiliated with, endorsed by, or sponsored by any upstream project. Original copyright notices and applicable license materials are retained; see [licenses and provenance](./docs/LICENSES.md), [NOTICE](./NOTICE), and [UPSTREAMS.json](./UPSTREAMS.json).
 
 ## Libraries
 
-Module paths use `github.com/openstor/openstor-kits/<directory>`. Original package names and public APIs are retained; consumers import the OpenStor paths directly.
+Package import paths use `github.com/openstor/openstor-kits/<directory>`. Original package names and public APIs are retained; consumers require the root module and import the OpenStor package paths directly.
 
 - [`highwayhash`](highwayhash/README.md): keyed HighwayHash, based on upstream `highwayhash v1.0.4`.
 - [`sha256-simd`](sha256-simd/README.md): CPU-accelerated SHA-256, based on upstream `sha256-simd v1.0.1`.
@@ -30,9 +30,9 @@ Module paths use `github.com/openstor/openstor-kits/<directory>`. Original packa
 
 ## Development and validation
 
-Each of the five public modules and the auxiliary generator module `md5-simd/_gen` declares `go 1.27.5` and contains zero `replace` directives. There are exactly six active `go.mod` files; `md5-simd/_gen` is an upstream assembly generator, not a published runtime library. No repository `go.work` is tracked.
+The root module and the auxiliary generator module `md5-simd/_gen` both declare `go 1.27.5` and contain zero `replace` directives. There are exactly two active `go.mod` files; `md5-simd/_gen` is an internal assembly generator, not a published runtime module. No repository `go.work` is tracked.
 
-Every module builds and tests independently with `GOWORK=off`. CI reads the toolchain version from the module `go.mod` files and runs each public module on Linux amd64, macOS arm64, and Windows amd64.
+The root module builds and tests with `GOWORK=off`; CI selects package-scoped jobs for the five packages and runs them on Linux amd64, macOS arm64, and Windows amd64.
 
 Run these commands from the repository root with Go 1.27.5:
 
@@ -49,7 +49,7 @@ python3 -m unittest discover -s scripts/tests -v
 python3 scripts/verify-ci-config.py
 ```
 
-The check script runs modules independently with `GOWORK=off`, collects results for all selected modules, and returns an aggregate status. Add a module path after the mode to select one module. `cross` only compiles target packages and test binaries. `tools` runs the MD5 assembly generator into a temporary directory and compiles the generated assembly and stubs without overwriting committed files. Coverage, fuzzing, and benchmark reports are generated as CI artifacts by repository-local scripts without committing badges; see [CI reports](docs/CI_REPORTS.md).
+The check script runs package-scoped checks with `GOWORK=off`, collects results for all selected packages, and returns an aggregate status. Add a package name after the mode to select one package. `cross` only compiles target packages and test binaries. `tools` runs the MD5 assembly generator into a temporary directory and compiles the generated assembly and stubs without overwriting committed files. Coverage, fuzzing, and benchmark reports are generated as CI artifacts by repository-local scripts without committing badges; see [CI reports](docs/CI_REPORTS.md).
 
 ## History, provenance, and releases
 
@@ -57,10 +57,10 @@ Each OpenStor upstream was originally imported using a subtree merge without `--
 
 [UPSTREAMS.json](UPSTREAMS.json) records upstream and import SHAs for the five retained modules, immutable initial provenance, historical maintenance updates, and the historical provenance of removed modules. Filtering history by the current subdirectory may omit upstream commits; inspect them with `git log <upstream-sha>` or `git show <upstream-sha>:<original-path>`.
 
-Independent release tags use `<directory>/vX.Y.Z`, such as `highwayhash/vX.Y.Z`. Provenance tags under `upstream/<directory>/<upstream-version>`, when present, are not Go module release tags.
+Repository release tags use the root module form `vX.Y.Z`. Provenance tags under `upstream/<directory>/<upstream-version>`, when present, are not Go module release tags.
 
 English is the primary documentation language. Start with the [documentation index](docs/README.md) for maintenance, CI, release procedures, and historical provenance records.
 
 ## Licenses
 
-All five public modules have Apache-2.0 as their primary license. Applicable Go Authors BSD, Intel BSD, and Igneous MIT license materials are also retained. Each independent module distribution includes its own `LICENSE*`, `NOTICE`, and original source attributions. See [licenses and provenance](docs/LICENSES.md) for the inventory and outstanding source-history notes.
+All five packages have Apache-2.0 as their primary license. Applicable Go Authors BSD, Intel BSD, and Igneous MIT license materials are also retained in the repository and module distribution. Each package keeps its own `LICENSE*`, `NOTICE`, and original source attributions. See [licenses and provenance](docs/LICENSES.md) for the inventory and outstanding source-history notes.

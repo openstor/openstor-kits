@@ -1,6 +1,6 @@
 # Module security and lint checks
 
-The root `Security` and `Lint` workflows use `GOWORK=off` for every matrix entry, read Go from the module `go.mod` files (Go 1.27.5), and name each job by module. Both workflows run on PRs, main pushes, and manual dispatch. Security also retains a weekly schedule.
+The root `Security` and `Lint` workflows use `GOWORK=off` for every matrix entry, read Go from the root `go.mod` (Go 1.27.5), and name each job by selected package entry. Both workflows run on PRs, main pushes, and manual dispatch. Security also retains a weekly schedule.
 
 ## Tool versions
 
@@ -20,7 +20,7 @@ Primary references:
 
 ## govulncheck
 
-All six active Go modules — the five public modules plus `md5-simd/_gen` — run `govulncheck -test ./...` separately on Linux/amd64. This covers every active module and its test dependencies. Text output intentionally gates reachable vulnerabilities: govulncheck's JSON and SARIF output modes return zero even when they contain findings. Module-only findings that are unreachable remain visible in the console report.
+All five package entries of the root module plus the nested `md5-simd/_gen` generator run `govulncheck -test` for their package/module scope separately on Linux/amd64. This covers every active package and the generator with their test dependencies. Text output intentionally gates reachable vulnerabilities: govulncheck's JSON and SARIF output modes return zero even when they contain findings. Module-only findings that are unreachable remain visible in the console report.
 
 The tool is pinned; the official vulnerability database updates continuously. These scans cover the selected Linux/amd64 Go build. They do not establish the absence of vulnerabilities in native assembly or inactive build-tag paths.
 
@@ -33,7 +33,7 @@ PATH=/tmp/openstor-ci-bin:$PATH bash scripts/check-security.sh sio
 
 ## CodeQL
 
-CodeQL runs as five runtime-module jobs (`source-root` per selected public module). `build-mode: manual` avoids standalone-repository autobuild assumptions, and `go build -a ./...` extracts the selected module with its own dependency metadata. Code scanning categories include both language and module, so one module's SARIF does not overwrite another's. The auxiliary generator module `md5-simd/_gen` is covered by govulncheck, lint, vet, and tests rather than a separate CodeQL database.
+CodeQL runs as five package-scoped jobs (`source-root` per selected package directory), all resolving the single root module `github.com/openstor/openstor-kits`. `build-mode: manual` avoids standalone-repository autobuild assumptions, and `go build -a ./...` extracts the selected package scope with the root module dependency metadata. Code scanning categories distinguish each package scope, so one package's SARIF does not overwrite another's. The auxiliary generator module `md5-simd/_gen` is covered by govulncheck, lint, vet, and tests rather than a separate CodeQL database.
 
 Only the CodeQL and SARIF upload jobs receive `security-events: write`; repository `contents` remain `read` and checkouts do not persist credentials. The database build and upload require GitHub Actions because the action's extractor and GitHub code-scanning service are not exercised by a local Go build.
 
@@ -43,7 +43,7 @@ The SIO filesystem vulnerability/secret scan and SARIF upload run when `sio` is 
 
 ## Lint policy
 
-All six active Go modules use one pinned golangci-lint v2 version via `scripts/check-lint.sh`:
+All package entries and the auxiliary generator use one pinned golangci-lint v2 version via `scripts/check-lint.sh`:
 
 - `highwayhash/.golangci.yml` retains misspell, govet, revive, ineffassign, unparam, and unused. Goimports formatting is checked with `golangci-lint fmt --diff`.
 - `sio/.golangci.yml` retains its enabled linters and exclusions (with `gomodguard_v2`).

@@ -1,8 +1,8 @@
 # Module test entry points
 
-`.github/workflows/ci.yml` is the normal test entry point. Every published public module (`highwayhash`, `sha256-simd`, `sio`, `crc64nvme`, `md5-simd`) has its own Linux amd64, macOS arm64, and Windows amd64 job. This keeps cross-platform native checks, uses the repository's single Go version (Go 1.27.5 from the module `go.mod` files), and names failures with both the module and platform. The matrix does not cancel other modules when one job fails.
+`.github/workflows/ci.yml` is the normal test entry point. Every public package (`highwayhash`, `sha256-simd`, `sio`, `crc64nvme`, `md5-simd`) inside the root module `github.com/openstor/openstor-kits` has its own Linux amd64, macOS arm64, and Windows amd64 package-scoped job. This keeps cross-platform native checks, uses the repository's single Go version (Go 1.27.5 from the root `go.mod`), and names failures with both the package entry and platform. The matrix does not cancel other entries when one job fails.
 
-Each job verifies its module metadata (`scripts/check-modules.sh verify`), executes native upstream tests, checks the portable `noasm` implementation where one exists, and runs race detection. `crc64nvme` race jobs use upstream short suites (`-cpu=1,4 -short -race`); the other public modules run full `go test -race` suites. Linux also compiles packages and test binaries for Linux arm64 (`cross` mode); that is compilation coverage, not target execution on ARM64 hardware.
+Each job verifies root module metadata (`scripts/check-modules.sh verify`), executes native upstream tests for its package scope, checks the portable `noasm` implementation where one exists, and runs race detection. `crc64nvme` race jobs use upstream short suites (`-cpu=1,4 -short -race`); the other package entries run full `go test -race` suites. Linux also compiles packages and test binaries for Linux arm64 (`cross` mode); that is compilation coverage, not target execution on ARM64 hardware.
 
 Native tests, portable tests, and race checks continue after an earlier check fails, provided setup succeeded and the workflow was not cancelled. The earlier failure still fails the job. Local serial invocations also continue through all selected modules, print a per-module result summary, and fail if any module failed. Each module runs in a fresh Bash process so a successful final command cannot mask an earlier failure.
 
@@ -33,4 +33,4 @@ bash scripts/check-modules.sh architectures sha256-simd
 bash scripts/check-modules.sh short crc64nvme
 ```
 
-All workflows use the same checkout and setup-go pins, module `go.mod` files supply the Go version, and `GOTOOLCHAIN=local` / `GOWORK=off` keep module checks independent. Module files are read-only during checks (`GOFLAGS` includes `-mod=readonly`). Coverage thresholds, scheduled fuzzing, and measured performance comparison are maintained in separate workflow entry points with per-module artifacts.
+All workflows use the same checkout and setup-go pins, the root `go.mod` supplies the Go version, and `GOTOOLCHAIN=local` / `GOWORK=off` keep module checks independent. Module files are read-only during checks (`GOFLAGS` includes `-mod=readonly`). Coverage thresholds, scheduled fuzzing, and measured performance comparison are maintained in separate workflow entry points with per-module artifacts.

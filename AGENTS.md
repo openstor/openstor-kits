@@ -8,23 +8,23 @@ English is canonical for AGENTS files, architecture, design, code comments, iden
 
 ## 2. Repository responsibility
 
-Kits maintains only independent modules with real OpenStor consumers:
+Kits maintains one published Go module with packages that have real OpenStor consumers:
 
-- `crc64nvme`
-- `highwayhash`
-- `md5-simd`
-- `sha256-simd`
-- `sio`
+- `github.com/openstor/openstor-kits/crc64nvme`
+- `github.com/openstor/openstor-kits/highwayhash`
+- `github.com/openstor/openstor-kits/md5-simd`
+- `github.com/openstor/openstor-kits/sha256-simd`
+- `github.com/openstor/openstor-kits/sio`
 
-`simdjson-go` and its benchmarks are excluded. Each public module has its own go.mod, tests, and release tag. Do not merge them into a root module or a general-purpose utility package.
+`simdjson-go` and its benchmarks are excluded. The repository publishes one root module, `github.com/openstor/openstor-kits`, with one repository-wide semantic version tag such as `v1.0.0`. Do not create per-package modules or per-package release tags. The auxiliary generator under `md5-simd/_gen` remains an unpublished nested tool module and is not part of the root module archive.
 
-## 3. Small, explicit modules are mandatory
+## 3. Small, explicit packages are mandatory
 
-1. Each module solves one foundational problem and exposes a small, stable API.
+1. Each package solves one foundational problem and exposes a small, stable API.
 2. Do not add code without a real product consumer.
 3. Do not add wrappers, adapters, compatibility layers, or utility functions for hypothetical future users.
-4. Removal includes go.work, go.mod/go.sum, source, generators, benchmarks, CI, documentation, and release-tag plans.
-5. Preserve upstream package names, LICENSE, NOTICE, copyright, and provenance. Current module paths use `github.com/openstor/openstor-kits/<module>`.
+4. Removal includes workspace files, module metadata, source, generators, benchmarks, CI, documentation, and release notes.
+5. Preserve upstream package names, LICENSE, NOTICE, copyright, and provenance. Current import paths use `github.com/openstor/openstor-kits/<package>`.
 
 ## 4. Removal and extraction
 
@@ -35,13 +35,13 @@ Kits maintains only independent modules with real OpenStor consumers:
 
 ## 5. Verification
 
-- Build and test every module independently with `GOWORK=off`.
+- Build and test the root module and every package with `GOWORK=off`.
 - Cover pure Go, applicable assembly, race tests, generator regressions, and real CPU instruction paths. Mark unexecuted platforms as not verified.
 - Use fixed vectors and property tests for checksums, ciphertext, hashes, serialization, and architecture compatibility.
-- Prove each new tag by running `go get` and compiling a consumer in a clean module/cache.
+- Prove each new repository tag by downloading it from public GitHub/proxy and compiling a consumer in a clean module/cache.
 
 ## 6. Dependencies, licensing, and review
 
 Direct OpenStor dependencies must not point to soulteary/minio. Third-party transitive dependencies remain unchanged. Preserve MinIO, Go Authors, Intel, Igneous, and other license materials and never rewrite historical tags or notices.
 
-Review correctness, architecture safety, test coverage, simplification, and licensing. Completion means five clear module boundaries, no removed-module residue, executed test evidence, and a verified release consumption path.
+Review correctness, architecture safety, test coverage, simplification, and licensing. Completion means five clear package boundaries within one root module, no removed-module residue, executed test evidence, and a verified release consumption path.

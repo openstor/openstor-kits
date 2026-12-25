@@ -1,12 +1,12 @@
-# Independent module reports
+# Package-scoped reports
 
-Coverage, fuzzing, and performance have separate root workflows. A failing module or fuzz target does not cancel the other matrix entries. Each entry uploads its own logs, environment, and result files as CI artifacts, including failed jobs. The normal `Modules` workflow (`ci.yml`) remains the main correctness entry point.
+Coverage, fuzzing, and performance have separate root workflows. A failing package entry or fuzz target does not cancel the other matrix entries. Each entry uploads its own logs, environment, and result files as CI artifacts, including failed jobs. The normal `Modules` workflow (`ci.yml`) remains the main correctness entry point.
 
 All report generation uses repository-local scripts (`scripts/check-reports.sh` and `scripts/check-coverage.py`) and standard `go test` / `go tool cover` commands. Workflows use `contents: read` (plus `security-events: write` only where CodeQL SARIF upload requires it) and never commit generated badges, Markdown reports, or JSON reports back to the repository.
 
 ## Coverage and thresholds
 
-`coverage.yml` runs the five runtime modules on Linux with `GOWORK=off`, `-race`, a fresh test run (`-count=1`), and `-covermode=atomic` through `scripts/check-reports.sh coverage`. It runs on pushes to `main`, tag pushes, pull requests, and manual dispatch. Profiles and summaries are uploaded under `coverage-MODULE-RUN_ID-ATTEMPT` with `if-no-files-found: error`. Assembly instructions are not counted by Go's source coverage; a percentage describes instrumented Go statements.
+`coverage.yml` runs the five package entries of the root module on Linux with `GOWORK=off`, `-race`, a fresh test run (`-count=1`), and `-covermode=atomic` through `scripts/check-reports.sh coverage`. It runs on pushes to `main`, tag pushes, pull requests, and manual dispatch. Profiles and summaries are uploaded under `coverage-MODULE-RUN_ID-ATTEMPT` with `if-no-files-found: error`. Assembly instructions are not counted by Go's source coverage; a percentage describes instrumented Go statements.
 
 `scripts/check-reports.sh coverage` writes into the module's output directory:
 
@@ -26,7 +26,7 @@ All report generation uses repository-local scripts (`scripts/check-reports.sh` 
 | `sha256-simd` | 96.0% | 98.34% (355/361) |
 | `sio` (including `sio/cmd/ncrypt`) | 84.0% | 86.43% (841/973) |
 
-Profiles belong to separate module paths and must not be concatenated into one total. README badges show workflow status and static license/Go badges rather than committed report badges.
+Coverage floors are evaluated per package entry with separate profiles; do not merge CI matrix artifacts into one threshold check. README badges show workflow status and static license/Go badges rather than committed report badges.
 
 ## Fuzzing
 
@@ -38,7 +38,7 @@ Nightly fuzzing is recurring bounded exploration. Promote useful failures into c
 
 ## Performance
 
-`benchmarks.yml` runs manually, with a small pull-request smoke run when selected. Reports are separate for the five runtime modules. The selectors in `scripts/check-reports.sh benchmark` use existing upstream benchmarks:
+`benchmarks.yml` runs manually, with a small pull-request smoke run when selected. Reports are separate for the five package entries. The selectors in `scripts/check-reports.sh benchmark` use existing upstream benchmarks:
 
 - `highwayhash`: 1 KiB / 1 MiB hash workloads (`BenchmarkSum64_1K`, `BenchmarkSum256_1K`, `BenchmarkSum256_1M`).
 - `sha256-simd`: 1 KiB / 1 MiB `BenchmarkHash` cases.

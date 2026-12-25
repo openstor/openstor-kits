@@ -17,14 +17,21 @@ config="$repo_dir/.golangci.yml"
 case "$module" in
   highwayhash|sio) config="$repo_dir/$module/.golangci.yml" ;;
 esac
+if [[ "$module" == md5-simd/_gen ]]; then
+  module_dir="$repo_dir/md5-simd/_gen"
+  pattern="./..."
+else
+  module_dir="$repo_dir"
+  pattern="./$module/..."
+fi
 export GOWORK=off GOTOOLCHAIN=local
 export GOFLAGS="${GOFLAGS:-} -mod=readonly"
-cd "$repo_dir/$module"
+cd "$module_dir"
 printf 'Linting %s with %s\n' "$module" "${config#"$repo_dir"/}"
 golangci-lint config verify --config "$config"
-golangci-lint run --config "$config" --timeout 5m ./...
+golangci-lint run --config "$config" --timeout 5m "$pattern"
 if [[ "$module" == highwayhash ]]; then
   # goimports moved from a linter to a formatter in golangci-lint v2.
   # --diff prints the difference and exits nonzero, without modifying files.
-  golangci-lint fmt --config "$config" --diff ./...
+  golangci-lint fmt --config "$config" --diff "$pattern"
 fi

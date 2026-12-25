@@ -13,10 +13,17 @@ case "$module" in
   *) echo "Unknown module: $module" >&2; exit 2 ;;
 esac
 repo_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+if [[ "$module" == md5-simd/_gen ]]; then
+  module_dir="$repo_dir/md5-simd/_gen"
+  pattern="./..."
+else
+  module_dir="$repo_dir"
+  pattern="./$module/..."
+fi
 export GOWORK=off GOTOOLCHAIN=local
 export GOFLAGS="${GOFLAGS:-} -mod=readonly"
-cd "$repo_dir/$module"
+cd "$module_dir"
 printf 'Scanning %s (including tests) with fixed-version govulncheck\n' "$module"
 # Text mode intentionally keeps govulncheck's nonzero exit on reachable
 # vulnerabilities. JSON/SARIF output alone always exits zero.
-exec govulncheck -test ./...
+exec govulncheck -test "$pattern"

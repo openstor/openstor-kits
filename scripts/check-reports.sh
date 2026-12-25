@@ -33,7 +33,9 @@ script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 mkdir -p "$output_dir"
 output_dir=$(cd "$output_dir" && pwd)
 repo_dir=$(cd "$repo_dir" && pwd)
-cd "$repo_dir/$module"
+cd "$repo_dir"
+target="./$module/..."
+package="./$module"
 
 export GOWORK=off GOTOOLCHAIN=local
 export GOFLAGS="${GOFLAGS:-} -mod=readonly"
@@ -83,7 +85,7 @@ case "$mode" in
     coverage_timeout=10m
     printf 'test-timeout: %s\n' "$coverage_timeout" >> "$output_dir/environment.txt"
     go test -v -race -count=1 -timeout="$coverage_timeout" -covermode=atomic \
-      -coverprofile="$output_dir/coverage.out" ./... 2>&1 | tee "$output_dir/tests.txt"
+      -coverprofile="$output_dir/coverage.out" "$target" 2>&1 | tee "$output_dir/tests.txt"
     go tool cover -func="$output_dir/coverage.out" | tee "$output_dir/coverage.txt"
     python3 "$script_dir/check-coverage.py" "$module" "$output_dir/coverage.out"
     if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
@@ -100,7 +102,7 @@ case "$mode" in
       *) echo "Unknown fuzz target: $module/$target" >&2; exit 2 ;;
     esac
     # An obsolete selector must fail instead of yielding a successful empty run.
-    go test -list "^${target}$" . > "$output_dir/targets.txt"
+    go test -list "^${target}$" "$package" > "$output_dir/targets.txt"
     if ! grep -Fx "$target" "$output_dir/targets.txt" >/dev/null; then
       echo "Fuzz target is missing on this platform: $module/$target" >&2
       exit 1
@@ -110,15 +112,15 @@ case "$mode" in
     # collecting newly discovered inputs even after a failing fuzz invocation.
     set +e
     go test -run '^$' -fuzz "^${target}$" -fuzztime="${FUZZTIME:-1m}" \
-      -parallel="${FUZZ_PARALLEL:-2}" -timeout=8m . 2>&1 | tee "$output_dir/fuzz.txt"
+      -parallel="${FUZZ_PARALLEL:-2}" -timeout=8m "$package" 2>&1 | tee "$output_dir/fuzz.txt"
     result=${PIPESTATUS[0]}
     set -e
     mkdir -p "$output_dir/corpus"
     if [[ -d "testdata/fuzz/$target" ]]; then
       cp -R "testdata/fuzz/$target" "$output_dir/corpus/regressions"
     fi
-    module_path=$(go list -m -f '{{.Path}}')
-    fuzz_cache="$(go env GOCACHE)/fuzz/$module_path/$target"
+    package_path=$(go list -f '{{.ImportPath}}' "$package")
+    fuzz_cache="$(go env GOCACHE)/fuzz/$package_path/$target"
     if [[ -d "$fuzz_cache" ]]; then
       cp -R "$fuzz_cache" "$output_dir/corpus/discovered"
     fi
@@ -139,7 +141,7 @@ case "$mode" in
     # Retain and replay stderr, preserving failures from both go test and tee.
     set +e
     go test -run '^$' -bench "$selector" -benchmem -benchtime="${BENCHTIME:-200ms}" \
-      -count="${BENCH_COUNT:-10}" -cpu=1 -timeout=10m . \
+      -count="${BENCH_COUNT:-10}" -cpu=1 -timeout=10m "$package" \
       2> "$output_dir/diagnostics.txt" | tee "$output_dir/benchmarks.txt"
     benchmark_status=("${PIPESTATUS[@]}")
     set -e

@@ -17,12 +17,18 @@ parser.add_argument("mode", choices=("format", "vet", "tidy"))
 parser.add_argument("module", choices=MODULES)
 args = parser.parse_args()
 repo = Path(__file__).resolve().parents[1]
-directory = repo / args.module
+if args.module == "md5-simd/_gen":
+    directory = repo / "md5-simd" / "_gen"
+    pattern = "./..."
+else:
+    directory = repo
+    pattern = f"./{args.module}/..."
 env = {**os.environ, "GOWORK": "off", "GOTOOLCHAIN": "local", "GOFLAGS": "-mod=readonly"}
 print(f"[{args.mode}] {args.module}", flush=True)
 if args.mode == "format":
     files = []
-    for current, children, names in os.walk(directory):
+    format_root = repo / args.module if args.module != "md5-simd/_gen" else directory
+    for current, children, names in os.walk(format_root):
         # A nested go.mod is checked by that module's own quality job.
         children[:] = [name for name in children if name not in (".git", "vendor")
                        and not (Path(current) / name / "go.mod").is_file()]
@@ -34,5 +40,5 @@ if args.mode == "format":
         print(result.stdout, end="")
         print("Run gofmt on these files, including generated Go declarations.", file=sys.stderr)
     sys.exit(1 if result.stdout else result.returncode)
-command = ["go", "vet", "./..."] if args.mode == "vet" else ["go", "mod", "tidy", "-diff"]
+command = ["go", "vet", pattern] if args.mode == "vet" else ["go", "mod", "tidy", "-diff"]
 sys.exit(subprocess.run(command, cwd=directory, env=env).returncode)
