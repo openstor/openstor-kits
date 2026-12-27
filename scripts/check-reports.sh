@@ -34,7 +34,7 @@ mkdir -p "$output_dir"
 output_dir=$(cd "$output_dir" && pwd)
 repo_dir=$(cd "$repo_dir" && pwd)
 cd "$repo_dir"
-target="./$module/..."
+test_target="./$module/..."
 package="./$module"
 
 export GOWORK=off GOTOOLCHAIN=local
@@ -85,7 +85,7 @@ case "$mode" in
     coverage_timeout=10m
     printf 'test-timeout: %s\n' "$coverage_timeout" >> "$output_dir/environment.txt"
     go test -v -race -count=1 -timeout="$coverage_timeout" -covermode=atomic \
-      -coverprofile="$output_dir/coverage.out" "$target" 2>&1 | tee "$output_dir/tests.txt"
+      -coverprofile="$output_dir/coverage.out" "$test_target" 2>&1 | tee "$output_dir/tests.txt"
     go tool cover -func="$output_dir/coverage.out" | tee "$output_dir/coverage.txt"
     python3 "$script_dir/check-coverage.py" "$module" "$output_dir/coverage.out"
     if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then

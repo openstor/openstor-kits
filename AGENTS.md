@@ -44,4 +44,6 @@ Kits maintains one published Go module with packages that have real OpenStor con
 
 Direct OpenStor dependencies must not point to soulteary/minio. Third-party transitive dependencies remain unchanged. Preserve MinIO, Go Authors, Intel, Igneous, and other license materials and never rewrite historical tags or notices.
 
+- Go dependency checksums (`go.sum`) regenerated or verified against the public module proxy with a fresh empty `GOMODCACHE`; never derive or hand-edit checksums from a warm local cache, workspace checkout, or another repository. Module proxies omit symlinks and other non-module files, so local cache archives can disagree with proxy output.
+
 Review correctness, architecture safety, test coverage, simplification, and licensing. Completion means five clear package boundaries within one root module, no removed-module residue, executed test evidence, and a verified release consumption path.
