@@ -6,7 +6,7 @@ The root `Security` and `Lint` workflows use `GOWORK=off` for every matrix entry
 
 `.github/ci-tools.json` is the common version manifest. The installer reads fixed Go tool versions from it; `scripts/ci-tool-version.py` supplies the Trivy CLI version. `scripts/verify-ci-config.py` enforces consistent action references across workflows and composite actions.
 
-Current pinned versions come from `.github/ci-tools.json` (currently govulncheck `v1.10.0`, golangci-lint `v2.15.0`, CodeQL Action `v4.39.5` pinned to `915412ff23e8b7659517e607487dbeae018f2934`, Trivy CLI `v0.76.2`, and Trivy Action `v0.36.0` pinned to its full SHA). CodeQL uses the action release's linked tool bundle so all module jobs use the same extractor and query packs. When updating CodeQL, change all init/analyze/upload-sarif references and the manifest together, and verify its Go version support.
+Current pinned versions come from `.github/ci-tools.json` (currently govulncheck `v1.10.0`, golangci-lint `v2.15.0`, CodeQL Action `v4.39.7` pinned to `536ab0cf61cdc964bbc218ac93b5274e7c297b2c`, Trivy CLI `v0.76.2`, and Trivy Action `v0.36.0` pinned to its full SHA). CodeQL uses the action release's linked tool bundle so all module jobs use the same extractor and query packs. When updating CodeQL, change all init/analyze/upload-sarif references and the manifest together, and verify its Go version support.
 
 Allowed external actions keep their existing pins recorded in `.github/ci-tools.json` (`actions/*` tags as currently pinned, full commit SHAs for `actions/setup-go`, CodeQL, and Trivy Action). Legacy report-generator Actions are explicitly rejected by `verify-ci-config.py` even if added to the manifest.
 
@@ -15,7 +15,7 @@ Primary references:
 - [govulncheck command and exit-code documentation](https://github.com/golang/vuln/blob/v1.10.0/cmd/govulncheck/doc.go)
 - [golangci-lint v2.15.0 release](https://github.com/golangci/golangci-lint/releases/tag/v2.15.0)
 - [CodeQL manual builds](https://docs.github.com/en/code-security/how-tos/find-and-fix-code-vulnerabilities/manage-your-configuration/codeql-for-compiled-languages)
-- [CodeQL init action at pinned SHA](https://github.com/github/codeql-action/tree/915412ff23e8b7659517e607487dbeae018f2934/init)
+- [CodeQL init action at pinned SHA](https://github.com/github/codeql-action/tree/536ab0cf61cdc964bbc218ac93b5274e7c297b2c/init)
 - [Trivy Action v0.36.0 at pinned SHA](https://github.com/aquasecurity/trivy-action/tree/ed142fd0673e97e23eac54620cfb913e5ce36c25)
 
 ## govulncheck
