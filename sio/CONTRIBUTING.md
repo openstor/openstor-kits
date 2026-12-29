@@ -209,16 +209,18 @@ go test -bench=. -benchmem > new.txt
 benchstat old.txt new.txt
 ```
 
-## Release Process
+## Dependency consumption and CI
 
-SIO is released independently from this multi-module repository. Follow the
-[repository release procedure](../docs/RELEASING.md) to review the changes, validate
-the exact release commit, and verify an external consumer.
+SIO is part of the single root module `github.com/openstor/openstor-kits` and is
+consumed only by OpenStor application repositories. It has no independent release
+process, release artifacts, or version tags; CI runs on `main` only. See the
+[internal library consumption guide](../docs/CONSUMPTION.md).
 
-Use a directory-prefixed tag such as `sio/v0.5.6` at the verified commit. Tag
-workflows generate reports; maintainers create the corresponding GitHub Release
-with `--latest=false` after checking the public tag. Do not create a root `vX.Y.Z`
-tag or assume that GitHub Actions publishes the Release automatically.
+Consumers pin a concrete commit from `main` with
+`go get github.com/openstor/openstor-kits@<commit-sha>`, which generates the Go
+pseudo-version. Never hand-write a bare SHA or fabricate a pseudo-version.
+Application releases record the concrete kits commit in their release manifests
+and verify `go.mod`/`go.sum` with `GOWORK=off` and a fresh empty `GOMODCACHE`.
 
 ## Common Tasks
 
@@ -256,7 +258,7 @@ tag or assume that GitHub Actions publishes the Release automatically.
 
 Contributors will be:
 
-- Listed in release notes
+- Credited in repository history and notices
 - Mentioned in commit history
 - Added to CONTRIBUTORS file (if significant contribution)
 

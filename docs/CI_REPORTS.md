@@ -6,7 +6,7 @@ All report generation uses repository-local scripts (`scripts/check-reports.sh` 
 
 ## Coverage and thresholds
 
-`coverage.yml` runs the five package entries of the root module on Linux with `GOWORK=off`, `-race`, a fresh test run (`-count=1`), and `-covermode=atomic` through `scripts/check-reports.sh coverage`. It runs on pushes to `main`, tag pushes, pull requests, and manual dispatch. Profiles and summaries are uploaded under `coverage-MODULE-RUN_ID-ATTEMPT` with `if-no-files-found: error`. Assembly instructions are not counted by Go's source coverage; a percentage describes instrumented Go statements.
+`coverage.yml` runs the five package entries of the root module on Linux with `GOWORK=off`, `-race`, a fresh test run (`-count=1`), and `-covermode=atomic` through `scripts/check-reports.sh coverage`. It runs on pushes to `main`, pull requests, and manual dispatch. Profiles and summaries are uploaded under `coverage-MODULE-RUN_ID-ATTEMPT` with `if-no-files-found: error`. Assembly instructions are not counted by Go's source coverage; a percentage describes instrumented Go statements.
 
 `scripts/check-reports.sh coverage` writes into the module's output directory:
 

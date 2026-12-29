@@ -1,4 +1,4 @@
-# Local workspace dependency sums; each released module owns its go.sum.
+# Local workspace dependency sums; each active module owns its go.sum.
 /go.work.sum
 # Local cross-compiled test binaries and common editor files.
 *.test

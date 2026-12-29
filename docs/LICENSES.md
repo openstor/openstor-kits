@@ -31,7 +31,7 @@ Existing historical `Modified by otterio-kits maintainers` notices remain in fil
 
 ## Distribution materials
 
-The root module distribution includes the root `LICENSE` and `NOTICE` plus all per-package `LICENSE*`, `LICENSE.Golang` / `LICENSE.Igneous` / `LICENSE.Intel`, `NOTICE`, and original source attribution files in the tagged tree. Root LICENSE and NOTICE files cannot replace package-specific materials.
+The root module distribution includes the root `LICENSE` and `NOTICE` plus all per-package `LICENSE*`, `LICENSE.Golang` / `LICENSE.Igneous` / `LICENSE.Intel`, `NOTICE`, and original source attribution files in the consumed module archive. Root LICENSE and NOTICE files cannot replace package-specific materials.
 
 OpenStor binary/container distributions should provide applicable Apache, BSD, and MIT copyright/license notices in release notes or accompanying materials. Preserve any new upstream NOTICE or license materials when accepting patches and update this inventory. References: [Apache-2.0 section 4](https://www.apache.org/licenses/LICENSE-2.0.txt), [BSD-3-Clause](https://opensource.org/license/bsd-3-clause), [MIT](https://opensource.org/license/mit).
 

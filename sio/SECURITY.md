@@ -2,13 +2,9 @@
 
 ## Supported Versions
 
-We actively support the following versions of `sio`:
-
-| Version | Supported          |
-| ------- | ------------------ |
-| latest  | :white_check_mark: |
-
-We recommend always using the latest version to ensure you have the most recent security updates.
+OpenStor Kits has no repository version tags. Security fixes target the current
+`main` branch; consumers should pin a concrete commit through a Go pseudo-version
+and update it after fixes are merged.
 
 ## Reporting a Vulnerability
 
@@ -56,7 +52,7 @@ When using `sio`, follow these security best practices:
 2. **Handle errors**: Never ignore decryption errors or continue processing unauthenticated data
 3. **Memory safety**: Be aware that decrypted data must be explicitly cleared from memory if needed
 4. **Random sources**: Use crypto/rand.Reader for all random value generation
-5. **Version pinning**: Pin specific versions in production and test updates before deployment
+5. **Version pinning**: Pin concrete commits through Go pseudo-versions in production and test updates before deployment
 
 ### Known Limitations
 
@@ -106,13 +102,10 @@ cryptographic audit of this OpenStor kits module is claimed here.
 
 ## Security Updates
 
-Security updates will be published as:
-
-- GitHub Security Advisories
-- Release notes with [SECURITY] tags
-- Updates to this SECURITY.md file
-
-Subscribe to repository releases to be notified of security updates.
+Security fixes land on `main` and are published through repository commits,
+GitHub Security Advisories, and updates to this SECURITY.md file. There are no
+repository version tags, release artifacts, or repository releases; update the
+pinned kits commit in your `go.mod` after a fix is merged.
 
 ## References
 

@@ -16,14 +16,14 @@ Kits maintains one published Go module with packages that have real OpenStor con
 - `github.com/openstor/openstor-kits/sha256-simd`
 - `github.com/openstor/openstor-kits/sio`
 
-`simdjson-go` and its benchmarks are excluded. The repository publishes one root module, `github.com/openstor/openstor-kits`, with one repository-wide semantic version tag such as `v1.0.0`. Do not create per-package modules or per-package release tags. The auxiliary generator under `md5-simd/_gen` remains an unpublished nested tool module and is not part of the root module archive.
+`simdjson-go` and its benchmarks are excluded. The repository maintains one root module, `github.com/openstor/openstor-kits`, consumed only by OpenStor application repositories (`openstor`, `openstor-cli`, `dashboard`, and migrator E2E). It is an internal library with no independent release flow, release artifacts, release images, or version/release tags; CI runs on `main` only. Do not create per-package modules, per-package tags, or repository version tags. Consumers pin `github.com/openstor/openstor-kits` in `go.mod` with Go pseudo-versions generated from a concrete commit SHA (`go get github.com/openstor/openstor-kits@<commit-sha>`); never hand-write a bare SHA or fabricate a pseudo-version. Application releases pin a concrete kits commit, record it in their release manifests, and verify `go.mod`/`go.sum` with `GOWORK=off` and a fresh empty `GOMODCACHE`. The auxiliary generator under `md5-simd/_gen` remains an unpublished nested tool module and is not part of the root module archive.
 
 ## 3. Small, explicit packages are mandatory
 
 1. Each package solves one foundational problem and exposes a small, stable API.
 2. Do not add code without a real product consumer.
 3. Do not add wrappers, adapters, compatibility layers, or utility functions for hypothetical future users.
-4. Removal includes workspace files, module metadata, source, generators, benchmarks, CI, documentation, and release notes.
+4. Removal includes workspace files, module metadata, source, generators, benchmarks, CI, documentation, and notices.
 5. Preserve upstream package names, LICENSE, NOTICE, copyright, and provenance. Current import paths use `github.com/openstor/openstor-kits/<package>`.
 
 ## 4. Removal and extraction
@@ -38,12 +38,12 @@ Kits maintains one published Go module with packages that have real OpenStor con
 - Build and test the root module and every package with `GOWORK=off`.
 - Cover pure Go, applicable assembly, race tests, generator regressions, and real CPU instruction paths. Mark unexecuted platforms as not verified.
 - Use fixed vectors and property tests for checksums, ciphertext, hashes, serialization, and architecture compatibility.
-- Prove each new repository tag by downloading it from public GitHub/proxy and compiling a consumer in a clean module/cache.
+- Verify consumption by pinning a concrete commit from a clean module directory with `go get github.com/openstor/openstor-kits@<commit-sha>`, compiling with `GOWORK=off` and a fresh empty `GOMODCACHE`, and checking the generated `go.mod`/`go.sum`; never hand-write a bare SHA or fabricate a pseudo-version.
 
 ## 6. Dependencies, licensing, and review
 
-Direct OpenStor dependencies must not point to soulteary/minio. Third-party transitive dependencies remain unchanged. Preserve MinIO, Go Authors, Intel, Igneous, and other license materials and never rewrite historical tags or notices.
+Direct OpenStor dependencies must not point to soulteary/minio. Third-party transitive dependencies remain unchanged. Preserve MinIO, Go Authors, Intel, Igneous, and other license materials and never rewrite historical provenance tags or notices.
 
 - Go dependency checksums (`go.sum`) regenerated or verified against the public module proxy with a fresh empty `GOMODCACHE`; never derive or hand-edit checksums from a warm local cache, workspace checkout, or another repository. Module proxies omit symlinks and other non-module files, so local cache archives can disagree with proxy output.
 
-Review correctness, architecture safety, test coverage, simplification, and licensing. Completion means five clear package boundaries within one root module, no removed-module residue, executed test evidence, and a verified release consumption path.
+Review correctness, architecture safety, test coverage, simplification, and licensing. Completion means five clear package boundaries within one root module, no removed-module residue, executed test evidence, and a verified pseudo-version consumption path with `GOWORK=off` and a fresh empty `GOMODCACHE`.

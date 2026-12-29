@@ -2,10 +2,10 @@
 
 English is the primary language for repository documentation. Keep new and updated guides in English, preserve commands and identifiers exactly, and distinguish current requirements from historical validation results.
 
-## Maintenance and releases
+## Maintenance and consumption
 
 - [Maintenance](MAINTENANCE.md): daily checks, original history, upstream updates, and selective patches.
-- [Releasing](RELEASING.md): root module versioning, candidate commits, CI, tags, and external consumer checks.
+- [Internal library consumption](CONSUMPTION.md): main-CI-only policy, commit pseudo-version pins, and clean-consumer checks.
 - [Licenses and provenance](LICENSES.md): retained license materials and outstanding source-history notes.
 
 ## Continuous integration

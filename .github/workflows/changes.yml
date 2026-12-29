@@ -4,10 +4,10 @@ on:
   workflow_call:
     outputs:
       quality:
-        description: Release and auxiliary modules requiring quality checks
+        description: Runtime and auxiliary modules requiring quality checks
         value: ${{ jobs.changes.outputs.quality }}
       runtime:
-        description: Release modules requiring runtime checks
+        description: Runtime modules requiring runtime checks
         value: ${{ jobs.changes.outputs.runtime }}
       auxiliary:
         description: Auxiliary module matrix entries

@@ -19,7 +19,7 @@ Usage: scripts/check-modules.sh [layout|verify|test|short|race|race-short|noasm|
   tools   Generate and compile MD5 assembly in isolation.
   architectures  Run SHA256 upstream build checks for all Go targets/tags.
 
-With no module arguments, test all five release modules. verify also checks
+With no module arguments, test all five runtime modules. verify also checks
 md5-simd/_gen; tools selects only md5-simd/_gen. Every mode checks that the
 complete module inventory and five-module workspace match the lists in this
 script. Module files are read-only; Go may download dependencies and write its
@@ -42,7 +42,7 @@ case "$mode" in
 esac
 
 repo_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-release_modules=(highwayhash sha256-simd sio crc64nvme md5-simd)
+runtime_modules=(highwayhash sha256-simd sio crc64nvme md5-simd)
 module_directory() {
   case "$1" in
     md5-simd/_gen) printf '%s\n' "$repo_dir/md5-simd/_gen" ;;
@@ -58,7 +58,7 @@ module_pattern() {
 # Retain upstream tooling as a nested module, but do not publish it as a library.
 # Runtime modules use no local replaces.
 auxiliary_modules=(md5-simd/_gen)
-modules=("${release_modules[@]}")
+modules=("${runtime_modules[@]}")
 if [[ "$mode" == verify ]]; then
   modules+=("${auxiliary_modules[@]}")
 elif [[ "$mode" == tools ]]; then
@@ -120,7 +120,7 @@ check_layout() {
     echo "md5-simd/_gen/go.mod uses Go $module_go; expected $expected_go." >&2
     exit 1
   fi
-  for module in "${release_modules[@]}"; do
+  for module in "${runtime_modules[@]}"; do
     if [[ ! -d "$repo_dir/$module" ]]; then
       echo "Missing package directory: $module" >&2
       exit 1

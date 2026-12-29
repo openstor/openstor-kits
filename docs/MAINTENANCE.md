@@ -1,10 +1,10 @@
-# Maintenance, history checks, and releases
+# Maintenance, history checks, and internal-library consumption
 
 ## Maintenance entry points
 
-The root `UPSTREAMS.json` records initial upstream provenance for the five retained packages in the root module, plus historical `removed_modules` provenance and dated `maintenance_updates`. Its `current_maintenance` block records the current OpenStor repository URL, root module path, and tag scheme. When adding or removing a package, update `UPSTREAMS.json`, `scripts/check-modules.sh`, `scripts/select-ci.py`, and CI. Scripts inspect the root and generator `go.mod` inventory to prevent silent omissions.
+The root `UPSTREAMS.json` records initial upstream provenance for the five retained packages in the root module, plus historical `removed_modules` provenance and dated `maintenance_updates`. Its `current_maintenance` block records the current OpenStor repository URL, root module path, and consumption model. When adding or removing a package, update `UPSTREAMS.json`, `scripts/check-modules.sh`, `scripts/select-ci.py`, and CI. Scripts inspect the root and generator `go.mod` inventory to prevent silent omissions.
 
-The five packages (`highwayhash`, `sha256-simd`, `sio`, `crc64nvme`, `md5-simd`) live in one published root module, `github.com/openstor/openstor-kits`. The repository has one release tag per version such as `v1.0.0`; the auxiliary generator module `md5-simd/_gen` receives no release tags. Both active `go.mod` files declare `go 1.27.5`, and neither contains a `replace` directive.
+The five packages (`highwayhash`, `sha256-simd`, `sio`, `crc64nvme`, `md5-simd`) live in one root module, `github.com/openstor/openstor-kits`, consumed only by OpenStor application repositories. It is an internal library with no independent release flow, release artifacts, or repository version tags; CI runs on `main` only, and consumers pin Go pseudo-versions generated from a concrete commit SHA. The auxiliary generator module `md5-simd/_gen` is an internal tool module and is not part of the root module archive. Both active `go.mod` files declare `go 1.27.5`, and neither contains a `replace` directive.
 
 Before changing an algorithm, run the original tests and save benchmarks. After product integration, run separate regressions against existing data. Record native execution and cross-compilation separately.
 
@@ -52,7 +52,7 @@ History verification requires a full, non-shallow repository. Module builds may 
 
 ## Accepting a complete upstream update
 
-For highwayhash, first verify the target version and SHA. Do not release directly from a moving branch.
+For highwayhash, first verify the target version and SHA. Do not import directly from a moving branch.
 
 ```sh
 # Use the upstream repository URL recorded in UPSTREAMS.json, for example:
@@ -85,22 +85,25 @@ git am --directory=highwayhash -3 /tmp/highwayhash-fix.patch
 
 Inspect patch scope first, especially root CI, module paths, generated code, and third-party materials. Review adaptations separately. Merge commits require selecting a mainline parent and inspecting the diff; the example does not apply directly. Maintenance commit messages should include the original SHA, upstream PR, and adaptations; update `upstream_patches` too. Check for duplicate patches during later full updates.
 
-## Root module releases
+## Root module commits and consumption
 
-Use repository-wide tags such as `v1.0.0` on the root module. Do not create directory-prefixed module tags such as `highwayhash/v1.0.5`; historical component tags are provenance only and are not current releases.
+Repository version tags and release artifacts are not used. Do not create repository tags such as `v1.0.0` or directory-prefixed tags such as `highwayhash/v1.0.5`, and do not create GitHub Releases or release notes for this library. Historical upstream commits and provenance tags under the legacy repositories remain provenance only.
 
-Before release, check the root module with `GOWORK=off`, retain all root and package LICENSE/NOTICE materials, execute tests on applicable platforms, and document the upstream baselines and local changes. Original commits and historical tags under the legacy repository are not OpenStor releases; OpenStor tags are created only after exact-commit verification on `openstor/openstor-kits`. Major upgrades follow Go's `/v2` module-path rules for the whole module.
-
-Merge candidate changes through a PR and verify the exact SHA to be tagged. See [Releasing](RELEASING.md). Original commits reachable from `main` travel with it. Push provenance tags explicitly when needed:
+Merge reviewed changes through a PR to `main`; CI runs on `main` only. Original commits reachable from `main` travel with it. Push provenance tags explicitly when needed:
 
 ```sh
 git push origin refs/tags/upstream/highwayhash/v1.0.4
 ```
 
-Repeat only for retained packages' provenance tags you need to publish. Create and push the root release tag separately; avoid mixing provenance and releases with `git push --tags`. Formal tag pushes run coverage and CI checks and upload CI artifacts; tag and GitHub Release creation remain manual. Complete all exact-SHA release checks before publishing a tag, then download the root module by its public tag outside the repository and verify imports, Go requirements, and license packaging.
+Repeat only for retained packages' provenance tags you need to publish. Avoid `git push --tags`.
+
+Consumers pin a concrete commit from `main` with `go get github.com/openstor/openstor-kits@<commit-sha>`, which generates a Go pseudo-version; never hand-write a bare SHA or fabricate a pseudo-version. Application releases pin a concrete kits commit, record it in their release manifests, and verify `go.mod`/`go.sum` with `GOWORK=off` and a fresh empty `GOMODCACHE`. See [Internal library consumption](CONSUMPTION.md).
+
+Before accepting a consumer pin, check the root module with `GOWORK=off`, retain all root and package LICENSE/NOTICE materials, execute tests on applicable platforms, and verify imports, Go requirements, and license packaging from a clean consumer cache. Breaking major changes follow Go's `/v2` module-path rules for the whole module.
 
 ## References
 
 - [Git subtree documentation](https://github.com/git/git/blob/master/contrib/subtree/git-subtree.adoc): imports without squash, merges, and history semantics.
 - [Git cherry-pick documentation](https://git-scm.com/docs/git-cherry-pick): replaying commits and recording provenance.
-- [Go module releases](https://go.dev/doc/modules/publishing): root module tags and public proxy consumption.
+- [Go module pseudo-versions](https://go.dev/ref/mod#pseudo-versions): commit-derived version strings for `go get module@<sha>`.
+- [Go module zip files](https://go.dev/ref/mod#zip-files): consumer archive contents and provenance materials.
