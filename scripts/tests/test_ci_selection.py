@@ -242,7 +242,7 @@ class GateTests(unittest.TestCase):
         self.assertEqual(gate.verify(self.needs([], "skipped"), [("modules", "runtime")]), [])
 
     def test_selected_matrix_must_actually_succeed(self):
-        for result in ("failure", "cancelled", "skipped", None):
+        for result in ("failure", "cancelled", "abandoned", "skipped", None):
             with self.subTest(result=result):
                 self.assertTrue(gate.verify(self.needs(["sio"], result), [("modules", "runtime")]))
 

@@ -1,6 +1,6 @@
 # CI module selection
 
-The repository has eight gated root CI entry points plus the reusable `.github/workflows/changes.yml` selector workflow. For PRs and mainline pushes, `changes.yml` runs `scripts/select-ci.py` to create check jobs only for affected packages. The selector uses the Python standard library and adds no external Action.
+The repository has eight gated root CI entry points, the reusable `.github/workflows/changes.yml` selector workflow, and a narrow non-gated retry workflow for hosted macOS runner acquisition failures. For PRs and mainline pushes, `changes.yml` runs `scripts/select-ci.py` to create check jobs only for affected packages. The selector uses the Python standard library and adds no external Action.
 
 ## Selection rules
 
@@ -26,5 +26,9 @@ Each gated entry point has a fixed aggregate job name: `Quality gate`, `Modules 
 Aggregate jobs always run and require successful selection. Checks for nonempty selections must actually succeed; only empty selections permit the corresponding checks to be skipped. Failures, cancellations, unexpected skips, and missing selection outputs fail the gate. Quality gate additionally requires repository policy success, so documentation changes remain subject to common policy checks.
 
 Workflow-level `paths` filters can leave required checks Pending, while job-condition skips report success. This repository avoids PR workflow-level path filtering and always starts the lightweight selector and fixed gates. Empty dynamic matrices skip through job conditions evaluated before matrix expansion. See [workflow syntax and comparison scope](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#git-diff-comparisons) and [job conditions and skipped status](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-jobs-with-conditions).
+
+## Hosted macOS runner acquisition retries
+
+GitHub-hosted macOS arm64 capacity shortages can cancel a queued job before a runner is assigned and before any step runs. `.github/workflows/retry-macos-runner.yml` runs after a failed `Modules` workflow and invokes `scripts/retry-macos-runner.py`. The script retries failed jobs only when the macOS job was cancelled with no runner, no executed steps, and GitHub's "not acquired by Runner of type hosted" annotation; the run is still at or below the bounded attempt limit; the only other failed job is the dependent `Modules gate`; and the tested commit is still the current branch head or open pull request head. Code failures, stale commits, manual cancellations, and other cancellations are never retried. The `Modules gate` remains unchanged and still requires a successful macOS job, so retries cannot weaken the check.
 
 When adding packages or generator dependencies, update the selector inventory, consumer relationships, specialized matrices, and `check-modules.sh` inventory in the same PR. Shared-script changes automatically trigger full validation. `scripts/tests/test_ci_selection.py` uses temporary real Git repositories to cover comparison scope, renames, deletions, large file sets, helper dependencies, failure fallback, and aggregate gates. Quality's repository job runs these regressions.
